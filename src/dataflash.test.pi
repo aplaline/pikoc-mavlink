@@ -63,7 +63,20 @@ function allFieldsEncoder(): DfEncoder {
 function sample(e: DfEncoder, t: f64): void {
   expect(e.add(129,
     [t, -5.0, 200.0, -1234.0, 54321.0, -100000.0, 4000000000.0, 1.5, 2.25, 0.0, 0.0, 0.0],
-    ["", "", "", "", "", "", "", "", "", "abc", "sixteen chars...", "a longer text of the 64 that fits"])).toBe(true)
+    [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "abc",
+      "sixteen chars...",
+      "a longer text of the 64 that fits"
+    ])).toBe(true)
   expect(e.add(130,
     [t, -12.34, 123.45, -1000.5, 4000000.25, 47.1234567, 5.0, -9000000000.0, 9000000000.0],
     ["", "", "", "", "", "", "", "", ""])).toBe(true)
@@ -195,15 +208,47 @@ function takesNoteOfUnitsAndMultipliers(): void {
 /// has them, the lengths as the log has them.
 function readsTheDefinitionsArduPilotWrites(): void {
   const e = new DfEncoder()
-  expect(e.define(72, "ATT", "QffffffB", "TimeUS,DesRoll,Roll,DesPitch,Pitch,DesYaw,Yaw,AEKF")).toBe(true)
-  expect(e.define(94, "GPS", "QBBIHBcLLeffffB", "TimeUS,I,Status,GMS,GWk,NSats,HDop,Lat,Lng,Alt,Spd,GCrs,VZ,Yaw,U")).toBe(true)
-  expect(e.define(44, "XKF1", "QBccCfffffffccce", "TimeUS,C,Roll,Pitch,Yaw,VN,VE,VD,dPD,PN,PE,PD,GX,GY,GZ,OH")).toBe(true)
+  expect(
+    e.define(72, "ATT", "QffffffB", "TimeUS,DesRoll,Roll,DesPitch,Pitch,DesYaw,Yaw,AEKF")
+  ).toBe(true)
+  expect(
+    e.define(
+      94,
+      "GPS",
+      "QBBIHBcLLeffffB",
+      "TimeUS,I,Status,GMS,GWk,NSats,HDop,Lat,Lng,Alt,Spd,GCrs,VZ,Yaw,U"
+    )
+  ).toBe(true)
+  expect(
+    e.define(
+      44,
+      "XKF1",
+      "QBccCfffffffccce",
+      "TimeUS,C,Roll,Pitch,Yaw,VN,VE,VD,dPD,PN,PE,PD,GX,GY,GZ,OH"
+    )
+  ).toBe(true)
   expect(e.define(121, "MODE", "QMBB", "TimeUS,Mode,ModeNum,Rsn")).toBe(true)
   expect(e.formats[72]!.length).toBe(36)
   expect(e.formats[94]!.length).toBe(51)
   expect(e.formats[44]!.length).toBe(56)
   expect(e.formats[121]!.length).toBe(14)
-  expect(e.add(94, [7000000.0, 0.0, 3.0, 123456.0, 2400.0, 10.0, 1.2, -35.3632621, 149.1652374, 584.17, 0.5, 90.0, 0.1, 0.0, 1.0],
+  expect(e.add(94, [
+    7000000.0,
+    0.0,
+    3.0,
+    123456.0,
+    2400.0,
+    10.0,
+    1.2,
+    -35.3632621,
+    149.1652374,
+    584.17,
+    0.5,
+    90.0,
+    0.1,
+    0.0,
+    1.0
+  ],
     ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""])).toBe(true)
   expect(e.add(121, [8000000.0, 4.0, 4.0, 1.0], ["", "", "", ""])).toBe(true)
   const m = readAll(e.bytes(), 33)
@@ -224,7 +269,9 @@ function readsTheDefinitionsArduPilotWrites(): void {
 /// 32 int16 for each axis. The spectrum reads them.
 function readsTheArraysOfABatchOfSamples(): void {
   const e = new DfEncoder()
-  expect(e.define(150, "ISBH", "QHBBHHQf", "TimeUS,N,type,instance,mul,smp_cnt,SampleUS,smp_rate")).toBe(true)
+  expect(
+    e.define(150, "ISBH", "QHBBHHQf", "TimeUS,N,type,instance,mul,smp_cnt,SampleUS,smp_rate")
+  ).toBe(true)
   expect(e.define(151, "ISBD", "QHHaaa", "TimeUS,N,seqno,x,y,z")).toBe(true)
   expect(e.formats[151]!.length).toBe(3 + 8 + 2 + 2 + 3 * 64)
   expect(e.formats[150]!.length).toBe(31)
@@ -241,7 +288,12 @@ function readsTheArraysOfABatchOfSamples(): void {
   }
   e.add(151, [2000.0, 1.0, 0.0, 0.0, 0.0, 0.0], ["", "", "", "", "", ""], [[], [], [], x, y, z])
   // A short array is padded with zeros.
-  e.add(151, [3000.0, 1.0, 1.0, 0.0, 0.0, 0.0], ["", "", "", "", "", ""], [[], [], [], [5.0, -6.0], [], []])
+  e.add(
+    151,
+    [3000.0, 1.0, 1.0, 0.0, 0.0, 0.0],
+    ["", "", "", "", "", ""],
+    [[], [], [], [5.0, -6.0], [], []]
+  )
   for (const chunk of [1, 17, 1000]) {
     const m = readAll(e.bytes(), chunk)
     expect(m.length).toBe(5)
@@ -360,7 +412,11 @@ function doesNotStopOnATimeThatIsNotAnInt(): void {
   const first = log.slice(0, log.length - 11 - 4)
   const patched = log.slice(0, log.length)
   const at = 2 * DF_FMT_LENGTH + 3
-  for (const value of [[0, 0, 0, 0, 0, 0, 0, 0x80], [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF], [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F]]) {
+  for (const value of [
+    [0, 0, 0, 0, 0, 0, 0, 0x80],
+    [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF],
+    [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F]
+  ]) {
     for (let i = 0; i < 8; i++) {
       patched.set(at + i, value[i])
     }
@@ -453,7 +509,13 @@ function neverTakesAFmtForFmt(): void {
 }
 
 /// A whole FMT message as a log has it: `defines` is the type it defines, `length` what it says the length is.
-function fmtBytes(defines: int, length: int, name: string, format: string, labels: string): Uint8Array {
+function fmtBytes(
+  defines: int,
+  length: int,
+  name: string,
+  format: string,
+  labels: string
+): Uint8Array {
   const out = new Uint8Array(DF_FMT_LENGTH)
   out.set(0, 0xA3)
   out.set(1, 0x95)
@@ -610,14 +672,29 @@ describe("the DataFlash reader", () => {
   it("reads every field character the encoder writes", readsEveryFieldCharacter)
   it("reads the same whatever the chunking", readsInAnyChunking)
   it("holds a message, not the file", holdsOnlyAMessageNotTheFile)
-  it("knows the time of a message: TimeUS, or TimeMS in microseconds, or none", knowsTheTimeOfAMessage)
+  it(
+    "knows the time of a message: TimeUS, or TimeMS in microseconds, or none",
+    knowsTheTimeOfAMessage
+  )
   it("takes note of units and multipliers (FMTU, UNIT, MULT)", takesNoteOfUnitsAndMultipliers)
-  it("reads the definitions ArduPilot writes (captured from a real log)", readsTheDefinitionsArduPilotWrites)
-  it("reads the arrays of a batch of samples (ISBH and ISBD: int16[32] for each axis)", readsTheArraysOfABatchOfSamples)
-  it("skips garbage and unknown types, and goes on with what it can read", skipsGarbageAndGoesOnWithWhatItCanRead)
+  it(
+    "reads the definitions ArduPilot writes (captured from a real log)",
+    readsTheDefinitionsArduPilotWrites
+  )
+  it(
+    "reads the arrays of a batch of samples (ISBH and ISBD: int16[32] for each axis)",
+    readsTheArraysOfABatchOfSamples
+  )
+  it(
+    "skips garbage and unknown types, and goes on with what it can read",
+    skipsGarbageAndGoesOnWithWhatItCanRead
+  )
   it("refuses formats that do not add up, and a redefined FMT", refusesFormatsThatDoNotAddUp)
   it("does not stop on a time that is not an int (2^63 and over)", doesNotStopOnATimeThatIsNotAnInt)
-  it("does not stop on NaN, infinity or 1e300 in UNIT, MULT and FMTU", doesNotStopOnNumbersInUnitsAndMultipliers)
+  it(
+    "does not stop on NaN, infinity or 1e300 in UNIT, MULT and FMTU",
+    doesNotStopOnNumbersInUnitsAndMultipliers
+  )
   it("keeps the first definition of a type", keepsTheFirstDefinitionOfAType)
   it("never takes an FMT for type 128", neverTakesAFmtForFmt)
   it("counts a truncated end", countsATruncatedEnd)
@@ -625,5 +702,8 @@ describe("the DataFlash reader", () => {
   it("counts messages", indexesWithABoundedMemory)
   it("indexes a stream, keeping at most the offsets it may", indexesAStream)
   it("reads from a stream", readsFromAStream)
-  it("has an encoder that refuses what the reader could not read", theEncoderRefusesWhatCannotBeRead)
+  it(
+    "has an encoder that refuses what the reader could not read",
+    theEncoderRefusesWhatCannotBeRead
+  )
 })

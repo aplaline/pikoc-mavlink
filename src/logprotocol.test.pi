@@ -10,7 +10,13 @@ import { SimulatedAutopilot } from "./simulator"
 import { simulatedLog } from "./simlogs"
 import { DfDecoder } from "./dataflash"
 import { crc32Of } from "./crc32"
-import { LogInfo, LogProtocolClient, LogProtocolError, LogProtocolOptions, LogSink } from "./logprotocol"
+import {
+  LogInfo,
+  LogProtocolClient,
+  LogProtocolError,
+  LogProtocolOptions,
+  LogSink
+} from "./logprotocol"
 import { LogData, LogRequestList } from "./dialects/common"
 
 const VEHICLE: Target = { system: 1, component: 1 }
@@ -83,7 +89,12 @@ async function listFails(c: LogProtocolClient): Promise<string> {
   return ""
 }
 
-async function downloadFails(c: LogProtocolClient, id: int, sink: LogSink, size: int): Promise<string> {
+async function downloadFails(
+  c: LogProtocolClient,
+  id: int,
+  sink: LogSink,
+  size: int
+): Promise<string> {
   try {
     await c.download(id, sink, 0, 0, size)
   } catch (e: LogProtocolError) {
@@ -136,7 +147,14 @@ async function downloadsALogIdenticalToTheLog(): Promise<void> throws Error {
   const r = rig(2)
   const sink = new MemorySink()
   const seen: int[] = []
-  const done = await client(r).download(2, sink, 0, 0, logOf(r, 2).length, (bytes: int, _total: int) => { seen.push(bytes) })
+  const done = await client(r).download(
+    2,
+    sink,
+    0,
+    0,
+    logOf(r, 2).length,
+    (bytes: int, _total: int) => { seen.push(bytes) }
+  )
 
   expect(same(sink.bytes, logOf(r, 2))).toBe(true)
   expect(done.size).toBe(logOf(r, 2).length)
@@ -174,7 +192,10 @@ async function aLogThatIsAMultipleOfNinetyEndsWhereTheListingSays(): Promise<voi
   r.sim.addLog(1, exact)
   const sink = new MemorySink()
   // A silence of 5 s: the end is not waited for (the size says where it is), so the download does not take it.
-  const done = await client(r, { timeoutMs: 1000, retries: 2, silenceMs: 5000 }).download(1, sink, 0, 0, 4500)
+  const done = await client(
+    r,
+    { timeoutMs: 1000, retries: 2, silenceMs: 5000 }
+  ).download(1, sink, 0, 0, 4500)
 
   expect(same(sink.bytes, exact)).toBe(true)
   expect(done.size).toBe(4500)
@@ -186,7 +207,10 @@ async function fillsTheGapsThatLostPacketsLeave(): Promise<void> throws Error {
   const r = rig(2)
   r.sim.logs.loss = 15
   const sink = new MemorySink()
-  const done = await client(r, { timeoutMs: 400, retries: 12, silenceMs: 40 }).download(2, sink, 0, 0, logOf(r, 2).length)
+  const done = await client(
+    r,
+    { timeoutMs: 400, retries: 12, silenceMs: 40 }
+  ).download(2, sink, 0, 0, logOf(r, 2).length)
 
   expect(same(sink.bytes, logOf(r, 2))).toBe(true)
   expect(done.rounds > 1).toBe(true)
@@ -211,7 +235,10 @@ async function goesOnWhereATransferStalls(): Promise<void> throws Error {
   const r = rig(2)
   r.sim.logs.stallAfter = 25
   const sink = new MemorySink()
-  const done = await client(r, { timeoutMs: 400, retries: 5, silenceMs: 40 }).download(2, sink, 0, 0, logOf(r, 2).length)
+  const done = await client(
+    r,
+    { timeoutMs: 400, retries: 5, silenceMs: 40 }
+  ).download(2, sink, 0, 0, logOf(r, 2).length)
 
   expect(same(sink.bytes, logOf(r, 2))).toBe(true)
   expect(done.rounds > 3).toBe(true)
@@ -281,7 +308,12 @@ async function refusesALogOfAnotherSizeThanExpected(): Promise<void> throws Erro
 async function aLogThatIsNotThereGivesNothingAndIsATimeout(): Promise<void> throws Error {
   const r = rig(1)
   const sink = new MemorySink()
-  const code = await downloadFails(client(r, { timeoutMs: 100, retries: 1, silenceMs: 30 }), 9, sink, 1000)
+  const code = await downloadFails(
+    client(r, { timeoutMs: 100, retries: 1, silenceMs: 30 }),
+    9,
+    sink,
+    1000
+  )
 
   expect(code).toBe("LOG_TIMEOUT")
   expect(sink.bytes.length).toBe(0)
@@ -297,7 +329,12 @@ async function theVehicleIgnoresEverythingWhileArmed(): Promise<void> throws Err
   expect(code).toBe("LOG_TIMEOUT")
   expect(r.sim.logs.sentEntries).toBe(0)
   const sink = new MemorySink()
-  const data = await downloadFails(client(r, { timeoutMs: 100, retries: 1, silenceMs: 30 }), 1, sink, logOf(r, 1).length)
+  const data = await downloadFails(
+    client(r, { timeoutMs: 100, retries: 1, silenceMs: 30 }),
+    1,
+    sink,
+    logOf(r, 1).length
+  )
   expect(data).toBe("LOG_TIMEOUT")
   expect(r.sim.logs.sentData).toBe(0)
   r.sim.stop()
@@ -351,9 +388,19 @@ function logData(id: int, ofs: int, count: int): LogData {
 }
 
 /// Starts a download of log 1 from a vehicle that says nothing itself, sends what `packets` are, and gives the code it ends with.
-async function downloadWhileSent(r: Rig, packets: LogData[], size: int, sink: LogSink): Promise<string> throws Error {
+async function downloadWhileSent(
+  r: Rig,
+  packets: LogData[],
+  size: int,
+  sink: LogSink
+): Promise<string> throws Error {
   r.sim.logs.silent = true
-  const code = downloadFails(client(r, { timeoutMs: 400, retries: 1, silenceMs: 60 }), 1, sink, size)
+  const code = downloadFails(
+    client(r, { timeoutMs: 400, retries: 1, silenceMs: 60 }),
+    1,
+    sink,
+    size
+  )
   await delay(40)
   for (const p of packets) {
     await r.sim.conn.send(p)
@@ -456,25 +503,64 @@ async function aCorruptLinkIsNotCaughtByTheProtocol(): Promise<void> throws Erro
 
 describe("the MAVLink log protocol", () => {
   it("lists the logs with their sizes and times", listsTheLogsWithTheirSizesAndTimes)
-  it("lists nothing for a vehicle with no logs (its one entry has id 0)", listsNothingForAVehicleWithNoLogs)
+  it(
+    "lists nothing for a vehicle with no logs (its one entry has id 0)",
+    listsNothingForAVehicleWithNoLogs
+  )
   it("lists every log though entries are lost", listsAllTheLogsThoughEntriesAreLost)
-  it("downloads a log identical to the log, never verified, in order, with progress", downloadsALogIdenticalToTheLog)
-  it("ends a log whose size is a multiple of 90 where the listing says", aLogThatIsAMultipleOfNinetyEndsWhereTheListingSays)
-  it("fills the gaps that lost packets leave and gives identical bytes", fillsTheGapsThatLostPacketsLeave)
+  it(
+    "downloads a log identical to the log, never verified, in order, with progress",
+    downloadsALogIdenticalToTheLog
+  )
+  it(
+    "ends a log whose size is a multiple of 90 where the listing says",
+    aLogThatIsAMultipleOfNinetyEndsWhereTheListingSays
+  )
+  it(
+    "fills the gaps that lost packets leave and gives identical bytes",
+    fillsTheGapsThatLostPacketsLeave
+  )
   it("asks again from the packet that was missing, not from the start", fillsOneDroppedPacket)
   it("goes on where a transfer stalls", goesOnWhereATransferStalls)
-  it("resumes from a byte offset and does not refetch what it holds", resumesFromTheOffsetWithoutRefetchingWhatItHolds)
-  it("keeps what came in order on a cancel, and the next download goes on from it", aCancelKeepsWhatCameInOrderAndTheNextOneGoesOn)
+  it(
+    "resumes from a byte offset and does not refetch what it holds",
+    resumesFromTheOffsetWithoutRefetchingWhatItHolds
+  )
+  it(
+    "keeps what came in order on a cancel, and the next download goes on from it",
+    aCancelKeepsWhatCameInOrderAndTheNextOneGoesOn
+  )
   it("refuses a log of another size than expected", refusesALogOfAnotherSizeThanExpected)
-  it("gets nothing for a log that is not there, and says timeout", aLogThatIsNotThereGivesNothingAndIsATimeout)
-  it("gets nothing while the vehicle is armed (it ignores every request)", theVehicleIgnoresEverythingWhileArmed)
-  it("is not answered without the ground station's heartbeat, and sends one", theVehicleSendsNothingToAGroundStationThatSendsNoHeartbeat)
+  it(
+    "gets nothing for a log that is not there, and says timeout",
+    aLogThatIsNotThereGivesNothingAndIsATimeout
+  )
+  it(
+    "gets nothing while the vehicle is armed (it ignores every request)",
+    theVehicleIgnoresEverythingWhileArmed
+  )
+  it(
+    "is not answered without the ground station's heartbeat, and sends one",
+    theVehicleSendsNothingToAGroundStationThatSendsNoHeartbeat
+  )
   it("erases all the logs and says how many are left", erasesAllTheLogsAndSaysHowManyAreLeft)
-  it("leaves the logs and says so when the erase is ignored while armed", anEraseThatIsIgnoredWhileArmedLeavesTheLogsAndSaysSo)
+  it(
+    "leaves the logs and says so when the erase is ignored while armed",
+    anEraseThatIsIgnoredWhileArmedLeavesTheLogsAndSaysSo
+  )
   it("refuses a LOG_DATA of more than 90 bytes", refusesALogDataOfMoreThanNinetyBytes)
   it("refuses a LOG_DATA outside what was asked for", refusesAnOffsetOutsideTheRequest)
-  it("drops duplicates and what is far ahead, keeping no more than a window", dropsDuplicatesAndKeepsNothingFarAhead)
+  it(
+    "drops duplicates and what is far ahead, keeping no more than a window",
+    dropsDuplicatesAndKeepsNothingFarAhead
+  )
   it("refuses an offset or a size past 32 bits", refusesOffsetsAndSizesPastThirtyTwoBits)
-  it("sends no LOG_ERASE when the check says no, and gives it the list", anEraseThatIsVetoedSendsNothing)
-  it("does not catch a corrupt link: no CRC, so never verified", aCorruptLinkIsNotCaughtByTheProtocol)
+  it(
+    "sends no LOG_ERASE when the check says no, and gives it the list",
+    anEraseThatIsVetoedSendsNothing
+  )
+  it(
+    "does not catch a corrupt link: no CRC, so never verified",
+    aCorruptLinkIsNotCaughtByTheProtocol
+  )
 })

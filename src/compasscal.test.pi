@@ -4,7 +4,14 @@ import { MavLinkConnection, Received } from "./connection"
 import { MemoryStream } from "./stream"
 import { MavLinkError, MavLinkProtocolV2 } from "./protocol"
 import { SimulatedAutopilot } from "./simulator"
-import { CompassCalibration, CompassProgress, CompassStatus, MAX_COMPASSES, sectionLit, sectionsLit } from "./compasscal"
+import {
+  CompassCalibration,
+  CompassProgress,
+  CompassStatus,
+  MAX_COMPASSES,
+  sectionLit,
+  sectionsLit
+} from "./compasscal"
 import { MagCalReport, MavResult } from "./dialects/common"
 import { MagCalProgress } from "./dialects/ardupilotmega"
 
@@ -18,7 +25,11 @@ class Rig {
     const ends = MemoryStream.pair()
     this.sim = new SimulatedAutopilot(ends[1])
     this.gcs = new MavLinkConnection(ends[0])
-    this.cal = new CompassCalibration(this.gcs, { system: 1, component: 1 }, { timeoutMs: 100, signal: signal })
+    this.cal = new CompassCalibration(
+      this.gcs,
+      { system: 1, component: 1 },
+      { timeoutMs: 100, signal: signal }
+    )
     this.sim.compass.progressMs = 10
     this.sim.compass.stepPct = 25
     this.gcs.run()
@@ -70,7 +81,9 @@ async function runsToTheReportsAndAcceptsNothing(): Promise<void> throws Error {
 
 async function sendsWhatWasAskedFor(): Promise<void> throws Error {
   const rig = new Rig()
-  expect(await rig.cal.start({ mask: 2, retry: true, autosave: true, delayS: 3, autoreboot: true })).toBe(MavResult.ACCEPTED)
+  expect(
+    await rig.cal.start({ mask: 2, retry: true, autosave: true, delayS: 3, autoreboot: true })
+  ).toBe(MavResult.ACCEPTED)
   const c = rig.sim.compass
   expect(`${c.lastMask} ${c.lastRetry} ${c.lastAutosave} ${c.lastDelay} ${c.lastAutoreboot}`).toBe("2 true true 3 true")
   expect(await rig.cal.cancel()).toBe(MavResult.ACCEPTED)
@@ -94,7 +107,9 @@ async function reportsAFailureAndItsReason(): Promise<void> throws Error {
   rig.close()
   expect(run.ok).toBe(false)
   expect(run.reason).toBe("")
-  expect(run.reports.map((r) => CompassStatus.nameOf(r.status) ?? "?").join(",")).toBe("FAILED_RADIUS,FAILED_RADIUS")
+  expect(
+    run.reports.map((r) => CompassStatus.nameOf(r.status) ?? "?").join(",")
+  ).toBe("FAILED_RADIUS,FAILED_RADIUS")
 }
 
 async function isRefusedWhileArmed(): Promise<void> throws Error {
@@ -208,7 +223,11 @@ async function theGuardCancelsWhenTheWorkEnds(): Promise<void> throws Error {
 }
 
 /// Reads `n` progress events (the work of a page).
-async function counts(cal: CompassCalibration, n: int, done: (n: int) => void): Promise<void> throws Error {
+async function counts(
+  cal: CompassCalibration,
+  n: int,
+  done: (n: int) => void
+): Promise<void> throws Error {
   let seen = 0
   while (seen < n) {
     const e = await cal.next(500)
@@ -268,7 +287,10 @@ async function theGuardCancelsWhenTheWorkThrows(): Promise<void> throws Error {
   expect(rig.sim.compass.cancels).toBe(1)
 }
 
-async function waitsForever(conn: MavLinkConnection, signal: AbortSignal): Promise<void> throws Error {
+async function waitsForever(
+  conn: MavLinkConnection,
+  signal: AbortSignal
+): Promise<void> throws Error {
   const r = await conn.waitFor((_r: Received) => false, 5000, signal)
   if (r == null) {
     throw new MavLinkError("ABORTED", "the work was cancelled")
@@ -363,18 +385,26 @@ async function theGuardSaysSoWhenItCannotCancel(): Promise<void> throws Error {
 async function ignoresAMaskThatIsNoNumber(): Promise<void> throws Error {
   const rig = new Rig()
   expect(await rig.cal.start({ mask: 300 })).toBe(MavResult.FAILED)
-  expect(await rig.cal.start({ mask: 8 })).toBe(MavResult.FAILED)   // a compass the vehicle does not have
+  expect(
+    await rig.cal.start({ mask: 8 })
+  ).toBe(MavResult.FAILED)   // a compass the vehicle does not have
   expect(rig.sim.compass.starts).toBe(0)
   rig.close()
 }
 
 describe("compass calibration", () => {
   it("runs to the report of every compass and accepts nothing", runsToTheReportsAndAcceptsNothing)
-  it("sends the compasses, retry, autosave, delay and reboot that were asked for, and autosave is off by default", sendsWhatWasAskedFor)
+  it(
+    "sends the compasses, retry, autosave, delay and reboot that were asked for, and autosave is off by default",
+    sendsWhatWasAskedFor
+  )
   it("calibrates only the compasses asked for", calibratesOnlyTheCompassesAskedFor)
   it("reports a failure and why", reportsAFailureAndItsReason)
   it("is refused while armed", isRefusedWhileArmed)
-  it("refuses a mask outside 0 to 255 and a compass the vehicle does not have", ignoresAMaskThatIsNoNumber)
+  it(
+    "refuses a mask outside 0 to 255 and a compass the vehicle does not have",
+    ignoresAMaskThatIsNoNumber
+  )
   it("accepts the compasses the caller names and no others", acceptsOnlyWhatTheCallerAccepts)
   it("accepts nothing that failed, and nothing before a run", acceptsNothingThatFailed)
   it("has nothing to accept before a run", nothingToAcceptBeforeARun)
@@ -389,9 +419,18 @@ describe("the exits of a compass calibration", () => {
   it("is cancelled by the guard when the work ends", theGuardCancelsWhenTheWorkEnds)
   it("is cancelled by the guard when the work throws", theGuardCancelsWhenTheWorkThrows)
   it("is cancelled by the guard when the work is aborted", theGuardCancelsWhenTheWorkIsAborted)
-  it("is refused by the guard while armed: the work does not run", theGuardDoesNotRunTheWorkWhenArmed)
-  it("is cancelled by the guard when the start was not answered", theGuardCancelsWhenTheStartWasNotAnswered)
-  it("is cancelled by the guard with one more try when the first cancel is not answered", theGuardTriesTheCancelOnceMore)
+  it(
+    "is refused by the guard while armed: the work does not run",
+    theGuardDoesNotRunTheWorkWhenArmed
+  )
+  it(
+    "is cancelled by the guard when the start was not answered",
+    theGuardCancelsWhenTheStartWasNotAnswered
+  )
+  it(
+    "is cancelled by the guard with one more try when the first cancel is not answered",
+    theGuardTriesTheCancelOnceMore
+  )
   it("says so when the guard cannot cancel", theGuardSaysSoWhenItCannotCancel)
 })
 
@@ -400,13 +439,23 @@ describe("the sphere", () => {
     const mask = [255, 1, 0, 0, 0, 0, 0, 0, 0, 128]
     expect(sectionsLit(mask)).toBe(10)
     expect(sectionLit(mask, 0) && sectionLit(mask, 8) && sectionLit(mask, 79)).toBe(true)
-    expect(sectionLit(mask, 9) || sectionLit(mask, 78) || sectionLit(mask, 80) || sectionLit(mask, -1)).toBe(false)
+    expect(
+      sectionLit(mask, 9) || sectionLit(mask, 78) || sectionLit(mask, 80) || sectionLit(mask, -1)
+    ).toBe(false)
   })
 
   it("names the statuses and tells running from done", () => {
     expect(CompassStatus.nameOf(10) ?? "").toBe("FAILED_RESIDUALS_HIGH")
     expect(CompassStatus.nameOf(11) == null).toBe(true)
-    expect(CompassStatus.isRunning(2) && CompassStatus.isRunning(3) && !CompassStatus.isRunning(4) && !CompassStatus.isRunning(0)).toBe(true)
-    expect(CompassStatus.isDone(4) && CompassStatus.isDone(10) && !CompassStatus.isDone(3)).toBe(true)
+    expect(
+      CompassStatus.isRunning(2) && CompassStatus.isRunning(3) && !CompassStatus.isRunning(
+        4
+      ) && !CompassStatus.isRunning(
+        0
+      )
+    ).toBe(true)
+    expect(
+      CompassStatus.isDone(4) && CompassStatus.isDone(10) && !CompassStatus.isDone(3)
+    ).toBe(true)
   })
 })

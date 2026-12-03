@@ -61,16 +61,46 @@ class Rig {
   public readonly over: RcOverride
   public readonly link: FlakyStream
 
-  constructor(sysid: int = 255, rateHz: int = 25, silenceMs: int = 300, signal: AbortSignal? = null) {
+  constructor(
+    sysid: int = 255,
+    rateHz: int = 25,
+    silenceMs: int = 300,
+    signal: AbortSignal? = null
+  ) {
     const ends = MemoryStream.pair()
     this.sim = new SimulatedAutopilot(ends[1])
-    this.sim.rc = [1500, 1500, 1000, 1500, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+    this.sim.rc = [
+      1500,
+      1500,
+      1000,
+      1500,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000
+    ]
     this.link = new FlakyStream(ends[0])
     this.gcs = new MavLinkConnection(this.link, { protocol: new MavLinkProtocolV2(sysid, 190) })
     if (signal == null) {
-      this.over = new RcOverride(this.gcs, { system: 1, component: 1 }, { rateHz: rateHz, silenceMs: silenceMs })
+      this.over = new RcOverride(
+        this.gcs,
+        { system: 1, component: 1 },
+        { rateHz: rateHz, silenceMs: silenceMs }
+      )
     } else {
-      this.over = new RcOverride(this.gcs, { system: 1, component: 1 }, { rateHz: rateHz, silenceMs: silenceMs, signal: signal!})
+      this.over = new RcOverride(
+        this.gcs,
+        { system: 1, component: 1 },
+        { rateHz: rateHz, silenceMs: silenceMs, signal: signal!}
+      )
     }
     this.gcs.run()
     this.sim.start(1000)
@@ -187,7 +217,31 @@ async function refusesWhatIsNotAPulseAndSendsNothingForIt(): Promise<void> throw
   rig.over.start()
   rig.over.set([1500])
   let refused = 0
-  const bad: int[][] = [[799], [2201], [0], [65535], [1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500]]
+  const bad: int[][] = [
+    [799],
+    [2201],
+    [0],
+    [65535],
+    [
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500
+    ]
+  ]
   for (const pulses of bad) {
     try {
       rig.over.set(pulses)
@@ -298,7 +352,26 @@ async function releaseSendsOneReleaseFrameAndOnlyWhenThereIsAnOverrideToRelease(
 async function overridesChannelsNineToSixteenAndReleasesThemWith65534(): Promise<void> throws Error {
   const rig = new Rig()
   rig.over.start()
-  rig.over.set([NO_OVERRIDE, NO_OVERRIDE, NO_OVERRIDE, NO_OVERRIDE, NO_OVERRIDE, NO_OVERRIDE, NO_OVERRIDE, NO_OVERRIDE, 1700, NO_OVERRIDE, NO_OVERRIDE, NO_OVERRIDE, NO_OVERRIDE, NO_OVERRIDE, NO_OVERRIDE, 1900])
+  rig.over.set(
+    [
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      1700,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      1900
+    ]
+  )
   await delay(150)
   const during = rig.sim.rcOverride.pulses()
   rig.over.release()
@@ -395,7 +468,19 @@ async function aRestartSendsNothingUntilItIsGivenSomethingNew(): Promise<void> t
 async function aChannelThatGoesFromAPulseToNothingIsReleasedNotIgnored(): Promise<void> throws Error {
   const rig = new Rig()
   rig.over.start()
-  rig.over.set([NO_OVERRIDE, NO_OVERRIDE, 1500, NO_OVERRIDE, NO_OVERRIDE, NO_OVERRIDE, NO_OVERRIDE, NO_OVERRIDE, 1700])
+  rig.over.set(
+    [
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      1500,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      NO_OVERRIDE,
+      1700
+    ]
+  )
   await delay(100)
   const during = `${pulsesOf(rig, 3)}:${rig.sim.rcOverride.pulses()[8]}`
   // channels 3 and 9 are the radio's again: 65535 would have left the vehicle holding 1500 and 1700 for its whole override time
@@ -652,30 +737,84 @@ async function aNewStartDropsTheReleaseOfTheRunBefore(): Promise<void> throws Er
 }
 
 describe("the RC override sender", () => {
-  it("is waited for by a shutdown when its release is already out and slow", shutdownWaitsForARelaseThatIsAlreadyOutAndSlow)
-  it("sends no pulse frame after the release, whatever is in flight and whatever the caller does", noPulseFrameFollowsTheRelease)
-  it("refuses to start while its connection is shutting down", aStartWhileTheConnectionIsShuttingDownIsRefused)
-  it("is waited for by a shutdown when the silence began a release that is retried", aSilentEndThatIsRetryingIsWaitedForToo)
-  it("sends nothing when its signal is aborted, before it is made or before it starts", anAbortedSignalMeansNothingIsSent)
-  it("releases and stops when its signal aborts while it sends", anAbortWhileItSendsReleasesAndStops)
-  it("drops the release of the run before when it is started again", aNewStartDropsTheReleaseOfTheRunBefore)
-  it("sends what it is given, and the vehicle obeys it as its radio", sendsWhatItIsGivenAndTheVehicleObeysIt)
-  it("never sends faster than its rate, and holds the rate to 10 to 50 a second", neverSendsFasterThanItsRateAndHoldsTheRateToItsBounds)
+  it(
+    "is waited for by a shutdown when its release is already out and slow",
+    shutdownWaitsForARelaseThatIsAlreadyOutAndSlow
+  )
+  it(
+    "sends no pulse frame after the release, whatever is in flight and whatever the caller does",
+    noPulseFrameFollowsTheRelease
+  )
+  it(
+    "refuses to start while its connection is shutting down",
+    aStartWhileTheConnectionIsShuttingDownIsRefused
+  )
+  it(
+    "is waited for by a shutdown when the silence began a release that is retried",
+    aSilentEndThatIsRetryingIsWaitedForToo
+  )
+  it(
+    "sends nothing when its signal is aborted, before it is made or before it starts",
+    anAbortedSignalMeansNothingIsSent
+  )
+  it(
+    "releases and stops when its signal aborts while it sends",
+    anAbortWhileItSendsReleasesAndStops
+  )
+  it(
+    "drops the release of the run before when it is started again",
+    aNewStartDropsTheReleaseOfTheRunBefore
+  )
+  it(
+    "sends what it is given, and the vehicle obeys it as its radio",
+    sendsWhatItIsGivenAndTheVehicleObeysIt
+  )
+  it(
+    "never sends faster than its rate, and holds the rate to 10 to 50 a second",
+    neverSendsFasterThanItsRateAndHoldsTheRateToItsBounds
+  )
   it("holds the silence it allows to 100 ms to a second", holdsTheSilenceToItsBounds)
-  it("refuses what is not a pulse, and changes nothing for it", refusesWhatIsNotAPulseAndSendsNothingForIt)
-  it("releases once and stops when set is not called in time", releasesAndStopsWhenSetIsNotCalledInTime)
+  it(
+    "refuses what is not a pulse, and changes nothing for it",
+    refusesWhatIsNotAPulseAndSendsNothingForIt
+  )
+  it(
+    "releases once and stops when set is not called in time",
+    releasesAndStopsWhenSetIsNotCalledInTime
+  )
   it("keeps sending while set is called", keepsSendingWhileSetIsCalled)
-  it("sends one release frame, and only when something was sent", releaseSendsOneReleaseFrameAndOnlyWhenThereIsAnOverrideToRelease)
-  it("overrides channels 9 to 16 and releases them with 65534", overridesChannelsNineToSixteenAndReleasesThemWith65534)
+  it(
+    "sends one release frame, and only when something was sent",
+    releaseSendsOneReleaseFrameAndOnlyWhenThereIsAnOverrideToRelease
+  )
+  it(
+    "overrides channels 9 to 16 and releases them with 65534",
+    overridesChannelsNineToSixteenAndReleasesThemWith65534
+  )
   it("counts a clock that steps back as silence", aClockThatStepsBackCountsAsSilence)
-  it("sends nothing after a restart until it is given something new", aRestartSendsNothingUntilItIsGivenSomethingNew)
-  it("releases a channel that goes from a pulse to NO_OVERRIDE, it does not leave it", aChannelThatGoesFromAPulseToNothingIsReleasedNotIgnored)
-  it("tries a release that failed again, and does not forget it", aReleaseThatFailsIsTriedAgainAndNotForgotten)
+  it(
+    "sends nothing after a restart until it is given something new",
+    aRestartSendsNothingUntilItIsGivenSomethingNew
+  )
+  it(
+    "releases a channel that goes from a pulse to NO_OVERRIDE, it does not leave it",
+    aChannelThatGoesFromAPulseToNothingIsReleasedNotIgnored
+  )
+  it(
+    "tries a release that failed again, and does not forget it",
+    aReleaseThatFailsIsTriedAgainAndNotForgotten
+  )
   it("releases when the connection is closed", closingTheConnectionReleasesFirst)
 })
 
 describe("the simulated vehicle's overrides", () => {
-  it("takes no override from a sender outside MAV_GCS_SYSID .. MAV_GCS_SYSID_HI", aSenderOutsideTheVehiclesRangeHasNoEffect)
-  it("lets go of a channel after RC_OVERRIDE_TIME when the frames stop", theVehicleLetsGoAfterItsOverrideTimeWhenTheFramesStop)
+  it(
+    "takes no override from a sender outside MAV_GCS_SYSID .. MAV_GCS_SYSID_HI",
+    aSenderOutsideTheVehiclesRangeHasNoEffect
+  )
+  it(
+    "lets go of a channel after RC_OVERRIDE_TIME when the frames stop",
+    theVehicleLetsGoAfterItsOverrideTimeWhenTheFramesStop
+  )
   it("takes none when RC_OVERRIDE_TIME is 0", aVehicleWithOverridesOffIgnoresThem)
 })

@@ -159,8 +159,16 @@ export function progressOf(m: MagCalProgress): CompassProgress {
 /// The report `m` says, as a value.
 export function reportOf(m: MagCalReport): CompassReport {
   const r: CompassReport = { compassId: m.compassId as int, calMask: m.calMask as int, status: m.calStatus as int,
-    autosaved: m.autosaved as int != 0, fitness: m.fitness as f64, offsets: [m.ofsX as f64, m.ofsY as f64, m.ofsZ as f64],
-    diagonals: [m.diagX as f64, m.diagY as f64, m.diagZ as f64], offDiagonals: [m.offdiagX as f64, m.offdiagY as f64, m.offdiagZ as f64],
+    autosaved: m.autosaved as int != 0, fitness: m.fitness as f64, offsets: [
+      m.ofsX as f64,
+      m.ofsY as f64,
+      m.ofsZ as f64
+    ],
+    diagonals: [m.diagX as f64, m.diagY as f64, m.diagZ as f64], offDiagonals: [
+      m.offdiagX as f64,
+      m.offdiagY as f64,
+      m.offdiagZ as f64
+    ],
     orientationConfidence: m.orientationConfidence as f64, oldOrientation: m.oldOrientation as int,
     newOrientation: m.newOrientation as int, scaleFactor: m.scaleFactor as f64 }
   return r
@@ -201,13 +209,21 @@ export class CompassCalibration {
     this.conn = conn
     this.target = target
     this.options = options
-    this.quick = new CommandCall(conn, target, { timeoutMs: options.timeoutMs ?? 1000, retries: 0, signal: options.signal })
+    this.quick = new CommandCall(
+      conn,
+      target,
+      { timeoutMs: options.timeoutMs ?? 1000, retries: 0, signal: options.signal }
+    )
   }
 
   /// Asks the vehicle to calibrate (see `CompassOptions`; nothing is kept unless `autosave`); MAV_RESULT, FAILED while armed.
   public async start(o: CompassOptions = {}): Promise<int> throws Error {
     await quick.run(ApmCmd.DO_START_MAG_CAL, [
-      (o.mask ?? 0) as f64, if (o.retry ?? false) 1.0 else 0.0, if (o.autosave ?? false) 1.0 else 0.0, (o.delayS ?? 0) as f64,
+      (
+        o.mask ?? 0
+      ) as f64, if (o.retry ?? false) 1.0 else 0.0, if (o.autosave ?? false) 1.0 else 0.0, (
+        o.delayS ?? 0
+      ) as f64,
       if (o.autoreboot ?? false) 1.0 else 0.0,
     ])
   }
@@ -248,7 +264,10 @@ export class CompassCalibration {
   /// by this. The cancel is sent without the abort signal, and again once when it is not answered; if that fails too, `cancelFailed` is
   /// set. A start that the vehicle refuses is thrown as `REFUSED` (and `work` does not run). What went wrong in the start or in `work`
   /// is thrown after the cancel; a cancel that failed is thrown when nothing else went wrong.
-  public async calibration(o: CompassOptions, work: () => Promise<void, Error>): Promise<void> throws Error {
+  public async calibration(
+    o: CompassOptions,
+    work: () => Promise<void, Error>
+  ): Promise<void> throws Error {
     let failure: Error? = null
     cancelFailed = false
     try {
@@ -265,13 +284,20 @@ export class CompassCalibration {
       throw failure!
     }
     if (cancelled != "") {
-      throw new MavLinkError(cancelled, "the vehicle did not answer the end of the compass calibration: it may still be calibrating")
+      throw new MavLinkError(
+        cancelled,
+        "the vehicle did not answer the end of the compass calibration: it may still be calibrating"
+      )
     }
   }
 
   /// Tells the vehicle to cancel, with one more try; "" when it answered, else `TIMEOUT`. Not stopped by the abort signal.
   async cancelOnExit(mask: int): Promise<string> {
-    const calls = new CommandCall(conn, target, { timeoutMs: options.timeoutMs ?? 1000, retries: 0 })
+    const calls = new CommandCall(
+      conn,
+      target,
+      { timeoutMs: options.timeoutMs ?? 1000, retries: 0 }
+    )
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         await calls.run(ApmCmd.DO_CANCEL_MAG_CAL, [mask as f64])
@@ -287,7 +313,11 @@ export class CompassCalibration {
   /// with the report of every compass that calibrated. NOTHING IS ACCEPTED (use `accept` for the compasses that the user chose, or `cancel`
   /// to drop the reports). The vehicle is told to cancel when this stops early (`stopped`, `silent`, an error). `waitMs` is how long
   /// the vehicle may be silent.
-  public async run(o: CompassOptions, onProgress: (p: CompassProgress) => bool, waitMs: int = 30_000): Promise<CompassRun> throws Error {
+  public async run(
+    o: CompassOptions,
+    onProgress: (p: CompassProgress) => bool,
+    waitMs: int = 30_000
+  ): Promise<CompassRun> throws Error {
     const reports: CompassReport[] = []
     let result = MavResult.ACCEPTED
     let reason = ""
@@ -311,12 +341,21 @@ export class CompassCalibration {
     for (const r of reports) {
       ok = ok && r.status == CompassStatus.SUCCESS
     }
-    const run: CompassRun = { reports: reports, ok: ok && reason == "", reason: reason, result: result }
+    const run: CompassRun = {
+      reports: reports,
+      ok: ok && reason == "",
+      reason: reason,
+      result: result
+    }
     return run
   }
 
   /// Reads events until every compass that calibrates has reported; "" then, `stopped` or `silent` when it stopped.
-  async collect(reports: CompassReport[], onProgress: (p: CompassProgress) => bool, waitMs: int): Promise<string> throws Error {
+  async collect(
+    reports: CompassReport[],
+    onProgress: (p: CompassProgress) => bool,
+    waitMs: int
+  ): Promise<string> throws Error {
     let expected = 0
     while (true) {
       const e = await next(waitMs)
@@ -371,7 +410,9 @@ export const MAX_COMPASSES: int = 8
 /// A MAG_CAL_PROGRESS or MAG_CAL_REPORT from the vehicle, for a compass id that is one.
 function isEvent(r: Received, target: Target): bool {
   const m = r.message
-  const mine = r.packet.header.sysid == target.system && (target.component == 0 || r.packet.header.compid == target.component)
+  const mine = r.packet.header.sysid == target.system && (
+    target.component == 0 || r.packet.header.compid == target.component
+  )
   if (!mine) {
     return false
   }

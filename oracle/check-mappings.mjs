@@ -1,4 +1,4 @@
-// The generator's oracle: every message in the generated Pico dialects must have the id, name,
+// The generator's oracle: every message in the generated Pikoc dialects must have the id, name,
 // CRC-extra, payload length and field layout that mavlink-mappings (1.0.22-20260311) ships.
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -8,7 +8,7 @@ import * as mappings from 'mavlink-mappings'
 const here = dirname(fileURLToPath(import.meta.url))
 const MODULES = ['minimal', 'standard', 'common', 'ardupilotmega']
 
-/** The generated MessageInfo declarations of a Pico dialect. */
+/** The generated MessageInfo declarations of a Pikoc dialect. */
 function generated(module) {
   const text = readFileSync(join(here, '../src/dialects', `${module}.pi`), 'utf8')
   const out = []

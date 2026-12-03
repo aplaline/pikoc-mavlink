@@ -20,9 +20,15 @@
 // Every byte fed is accounted for: `bytesFed` = `bytesInRecords` + `bytesUnknown` + `bytesSkipped` + `bytesCut` + `waiting`.
 import { MSG_ID_MAGIC_NUMBER } from "./dialects/magic-numbers"
 import { MavLinkData } from "./data"
-import { readUint } from "./bytes"
+import { copyInto, readUint } from "./bytes"
 import { x25crc } from "./crc"
-import { CHECKSUM_LENGTH, MavLinkError, MavLinkProtocolV1, MavLinkProtocolV2, SIGNATURE_LENGTH } from "./protocol"
+import {
+  CHECKSUM_LENGTH,
+  MavLinkError,
+  MavLinkProtocolV1,
+  MavLinkProtocolV2,
+  SIGNATURE_LENGTH
+} from "./protocol"
 
 /// The timestamp in front of every frame.
 export const TLOG_TIMESTAMP_LENGTH: int = 8
@@ -176,12 +182,12 @@ export class TlogReader {
         size *= 2
       }
       const moved = new Uint8Array(size)
-      moved.setAll(buffer.slice(start, end), 0)
+      copyInto(moved, buffer.slice(start, end), 0)
       buffer = moved
       start = 0
       end = waitingNow
     }
-    buffer.setAll(chunk, end)
+    copyInto(buffer, chunk, end)
     end += chunk.length
   }
 
@@ -259,7 +265,9 @@ export class TlogReader {
     if (magic == null) {
       return skipUnknown(time, need)
     }
-    const crcAt = at + need - CHECKSUM_LENGTH - (if (v2 && (buffer[at + 2] & MavLinkProtocolV2.IFLAG_SIGNED) != 0) SIGNATURE_LENGTH else 0)
+    const crcAt = at + need - CHECKSUM_LENGTH - (
+      if (v2 && (buffer[at + 2] & MavLinkProtocolV2.IFLAG_SIGNED) != 0) SIGNATURE_LENGTH else 0
+    )
     if (readUint(buffer, crcAt, 2) != x25crc(buffer, at + 1, crcAt, magic!)) {
       report.crcFailures += 1
       skip(1)
@@ -288,7 +296,9 @@ export class TlogReader {
     if (magic == null) {
       return plausible(timeAt(p))
     }
-    const crcAt = at + need - CHECKSUM_LENGTH - (if (v2 && (buffer[at + 2] & MavLinkProtocolV2.IFLAG_SIGNED) != 0) SIGNATURE_LENGTH else 0)
+    const crcAt = at + need - CHECKSUM_LENGTH - (
+      if (v2 && (buffer[at + 2] & MavLinkProtocolV2.IFLAG_SIGNED) != 0) SIGNATURE_LENGTH else 0
+    )
     return readUint(buffer, crcAt, 2) == x25crc(buffer, at + 1, crcAt, magic!)
   }
 
@@ -424,12 +434,19 @@ export class TlogWriter {
       buffer.set(length + i, rest % 256)
       rest = rest / 256
     }
-    buffer.setAll(frame, length + TLOG_TIMESTAMP_LENGTH)
+    copyInto(buffer, frame, length + TLOG_TIMESTAMP_LENGTH)
     length += TLOG_TIMESTAMP_LENGTH + frame.length
   }
 
   /// A record of a message, as a MAVLink 2 (or 1) frame from a system and component with a sequence number.
-  public addMessage(timeUs: int, message: MavLinkData, seq: int = 0, v2: bool = true, sysid: int = 1, compid: int = 1): void throws MavLinkError {
+  public addMessage(
+    timeUs: int,
+    message: MavLinkData,
+    seq: int = 0,
+    v2: bool = true,
+    sysid: int = 1,
+    compid: int = 1
+  ): void throws MavLinkError {
     if (v2) {
       add(timeUs, new MavLinkProtocolV2(sysid, compid).serialize(message, seq))
     } else {
@@ -440,7 +457,7 @@ export class TlogWriter {
   /// Bytes that are no record, as they are (garbage in the middle, or the start of a record).
   public raw(bytes: Uint8Array): void {
     reserve(bytes.length)
-    buffer.setAll(bytes, length)
+    copyInto(buffer, bytes, length)
     length += bytes.length
   }
 
@@ -461,7 +478,7 @@ export class TlogWriter {
         size *= 2
       }
       const moved = new Uint8Array(size)
-      moved.setAll(buffer.slice(0, length), 0)
+      copyInto(moved, buffer.slice(0, length), 0)
       buffer = moved
     }
   }
@@ -471,7 +488,7 @@ export class TlogWriter {
 /// signature that are not a signature (a reader does not verify them). For tests.
 export function signedCopy(frame: Uint8Array, magic: int): Uint8Array {
   const out = new Uint8Array(frame.length + SIGNATURE_LENGTH)
-  out.setAll(frame, 0)
+  copyInto(out, frame, 0)
   out.set(2, out[2] | MavLinkProtocolV2.IFLAG_SIGNED)
   const crcAt = frame.length - CHECKSUM_LENGTH
   const crc = x25crc(out, 1, crcAt, magic)

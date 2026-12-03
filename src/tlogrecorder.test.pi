@@ -14,6 +14,7 @@ import { MavLinkProtocolV2 } from "./protocol"
 import { TlogReader, TlogRecord } from "./tlog"
 import { TlogRecorder, TlogSink, TlogTap, createTlog } from "./tlogrecorder"
 import { openTlog } from "./tlogplayer"
+import { copyInto } from "./bytes"
 
 /// 2026-11-12 in microseconds since 1970.
 const T0: int = 1794500000000000
@@ -55,7 +56,7 @@ class MemorySink implements TlogSink {
     const out = new Uint8Array(n)
     let at = 0
     for (const w of writes) {
-      out.setAll(w, at)
+      copyInto(out, w, at)
       at += w.length
     }
     return out
@@ -87,7 +88,7 @@ function recordsOf(bytes: Uint8Array): TlogRecord[] {
 }
 
 function temp(name: string): string {
-  join(tmpDir(), `pico-mavlink-${name}-${Date.now()}-${(Math.random() * 1000000.0) as int}.tlog`)
+  join(tmpDir(), `pikoc-mavlink-${name}-${Date.now()}-${(Math.random() * 1000000.0) as int}.tlog`)
 }
 
 async function recordBytes(): Promise<void> throws Error {
@@ -342,7 +343,10 @@ describe("TlogRecorder", () => {
 })
 
 describe("TlogTap", () => {
-  it("records what a SimulatedAutopilot sends and what the ground station sends, as they were", recordSimulator)
+  it(
+    "records what a SimulatedAutopilot sends and what the ground station sends, as they were",
+    recordSimulator
+  )
   it("records only what it receives with sent: false, a split frame once", receivedOnly)
 })
 

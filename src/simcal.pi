@@ -9,7 +9,14 @@
 // Faults for tests: `failAt` (the position at which the calibration fails, 0 for none), `gyroFails` (the gyro calibration is answered FAILED: the vehicle was
 // moved), `silent` (the full calibration is accepted and the vehicle never asks for a position).
 import { MavLinkConnection, Received } from "./connection"
-import { CommandAck, CommandLong, MavCmd, MavResult, MavSeverity, StatusText } from "./dialects/common"
+import {
+  CommandAck,
+  CommandLong,
+  MavCmd,
+  MavResult,
+  MavSeverity,
+  StatusText
+} from "./dialects/common"
 import { MavCmd as ApmCmd } from "./dialects/ardupilotmega"
 import { AccelPosition, wholeNumber } from "./accelcal"
 
@@ -47,7 +54,11 @@ export class SimCalibration {
   public ended: int = 0
   timer: int = -1
 
-  constructor(conn: MavLinkConnection, armed: () => bool, forMe: (system: int, component: int) => bool) {
+  constructor(
+    conn: MavLinkConnection,
+    armed: () => bool,
+    forMe: (system: int, component: int) => bool
+  ) {
     this.conn = conn
     this.armed = armed
     this.forMe = forMe

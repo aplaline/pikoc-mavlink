@@ -101,7 +101,12 @@ async function readsABigFileWithLoss(loss: int): Promise<void> throws Error {
   r.sim.ftpFile = file
   r.sim.ftpLoss = loss
   // With loss, a burst whose last packet is lost ends by silence: a shorter window keeps the test quick.
-  const got = await readFile(clientOf(r), PATH, (_b: int, _e: int) => {}, if (loss == 0) 2000 else 300)
+  const got = await readFile(
+    clientOf(r),
+    PATH,
+    (_b: int, _e: int) => {},
+    if (loss == 0) 2000 else 300
+  )
   r.gcs.close()
   throughput(`1 MB at ${loss}% loss`, got)
   expect(same(got.data, file)).toBe(true)
@@ -159,7 +164,9 @@ async function asksAgainFromWhereAStalledBurstStopped(): Promise<void> throws Er
   // 3 chunks of 239 a burst, 21 chunks: at least 7 bursts (a pause on a slow runner may add some).
   expect(got.bursts >= 7).toBe(true)
   // Every burst is asked from the first missing chunk: a multiple of 3 chunks, never going back.
-  const offsets = r.sim.ftpLog.filter((line) => line.startsWith("15 ")).map((line) => parseInt(line.split(" ")[2].slice(1)))
+  const offsets = r.sim.ftpLog.filter((line) => line.startsWith("15 ")).map(
+    (line) => parseInt(line.split(" ")[2].slice(1))
+  )
   expect(offsets[0]).toBe(0)
   for (let i = 0; i < offsets.length; i++) {
     expect(offsets[i] % 717).toBe(0)
@@ -275,7 +282,11 @@ async function givesUpWhenNothingComes(): Promise<void> throws Error {
 }
 
 /// What ends a read, as an error code, for the tests of a hostile vehicle.
-async function codeOf(r: Rig, maxBytes: int, progress: (bytes: int, estimate: int) => void throws Error): Promise<string> throws Error {
+async function codeOf(
+  r: Rig,
+  maxBytes: int,
+  progress: (bytes: int, estimate: int) => void throws Error
+): Promise<string> throws Error {
   const client = new FtpClient(r.gcs, VEHICLE, { timeoutMs: 60, retries: 1, session: 7 })
   try {
     await readFile(client, PATH, progress, 40, maxBytes)
@@ -480,31 +491,58 @@ function aFullChunkLastNeedsTheEndFromTheVehicle(): void {
 }
 
 describe("reading a file with bursts", () => {
-  it("reads the packed parameter file in one burst and leaves no session open", readsTheParameterFile)
+  it(
+    "reads the packed parameter file in one burst and leaves no session open",
+    readsTheParameterFile
+  )
   it("reads a 1 MB file, the same bytes with no loss", readsABigFileWithoutLoss)
   it("reads a 1 MB file, the same bytes with 5% loss", readsABigFileWith5PercentLoss)
   it("reads a 1 MB file, the same bytes with 20% loss", readsABigFileWith20PercentLoss)
   it("reads files that end around the 2000-packet limit of a burst", readsFilesAroundTheBurstLimit)
   it("reads an empty file", readsAnEmptyFile)
-  it("asks again from the first missing chunk after a burst that stalled", asksAgainFromWhereAStalledBurstStopped)
+  it(
+    "asks again from the first missing chunk after a burst that stalled",
+    asksAgainFromWhereAStalledBurstStopped
+  )
   it("fills a few gaps and brings the file complete", fillsFewGapsWithSingleReads)
   it("reports progress as data arrives, ending at the file's size", reportsProgress)
   it("cancels in the middle of a burst, and still terminates the session", cancelsAndTerminates)
   it("cancels before it starts", cancelsBeforeStarting)
   it("terminates the session after an error", terminatesAfterAnError)
   it("gives up when a vehicle brings nothing", givesUpWhenNothingComes)
-  it("gives up on a vehicle that repeats what it sent, and terminates", endsWhenTheVehicleRepeatsWhatItSent)
+  it(
+    "gives up on a vehicle that repeats what it sent, and terminates",
+    endsWhenTheVehicleRepeatsWhatItSent
+  )
   it("refuses a file that has no end, at the most a file may hold", refusesAFileWithoutAnEnd)
-  it("gives up when the time for the whole read is up, whatever the vehicle sends", endsWhenTheTimeIsUp)
-  it("refuses a file much bigger than the size the vehicle gave, sooner than the maximum", refusesAFileMuchBiggerThanItSaid)
-  it("does not bound a file by the size the vehicle gave when it is not asked to", readsAFileBiggerThanTheFactorWithoutIt)
+  it(
+    "gives up when the time for the whole read is up, whatever the vehicle sends",
+    endsWhenTheTimeIsUp
+  )
+  it(
+    "refuses a file much bigger than the size the vehicle gave, sooner than the maximum",
+    refusesAFileMuchBiggerThanItSaid
+  )
+  it(
+    "does not bound a file by the size the vehicle gave when it is not asked to",
+    readsAFileBiggerThanTheFactorWithoutIt
+  )
   it("refuses a file over the maximum size, and reads one under it", refusesAFileOverTheMaximumSize)
-  it("terminates the session when the progress callback throws", terminatesWhenTheProgressCallbackThrows)
+  it(
+    "terminates the session when the progress callback throws",
+    terminatesWhenTheProgressCallbackThrows
+  )
 })
 
 describe("the chunks of a file being read", () => {
-  it("assemble chunks that arrive in any order, and count one that arrives twice once", chunksInAnyOrder)
-  it("know the end of the file only as complete when no chunk is missing before it", endWithAndWithoutHoles)
+  it(
+    "assemble chunks that arrive in any order, and count one that arrives twice once",
+    chunksInAnyOrder
+  )
+  it(
+    "know the end of the file only as complete when no chunk is missing before it",
+    endWithAndWithoutHoles
+  )
   it("complete an empty file at its end", emptyFileIsCompleteAtItsEnd)
   it("refuse a chunk that is not at a multiple of the read size", refusesChunksNotOnTheGrid)
   it("need the end from the vehicle after a full chunk", aFullChunkLastNeedsTheEndFromTheVehicle)

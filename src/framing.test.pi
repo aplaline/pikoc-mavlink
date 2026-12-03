@@ -2,7 +2,14 @@ import { describe, it, expect } from "std/test"
 import { readBytes } from "std/fs"
 import { x25crc } from "./crc"
 import { MavLinkPacketSplitter, MavLinkTLogPacketSplitter } from "./splitter"
-import { MavLinkError, MavLinkPacketParser, MavLinkProtocol, MavLinkPacketSignature, MavLinkProtocolV1, MavLinkProtocolV2 } from "./protocol"
+import {
+  MavLinkError,
+  MavLinkPacketParser,
+  MavLinkProtocol,
+  MavLinkPacketSignature,
+  MavLinkProtocolV1,
+  MavLinkProtocolV2
+} from "./protocol"
 import { Heartbeat, MavType } from "./dialects/minimal"
 import { ParamValue, SetupSigning, SysStatus } from "./dialects/common"
 
@@ -135,14 +142,16 @@ async function otherCaptures(): Promise<void> throws Error {
   const n = s.push(gh5).length
   expect(`${n} ${s.validPackets}/${s.invalidPackets}/${s.unknownPackets}`).toBe("137 137/0/1")
   // The tlog: node-mavlink finds these frames only when it gets the file in one chunk (it loses
-  // frames a chunk boundary cuts); Pico finds them however the bytes arrive.
+  // frames a chunk boundary cuts); Pikoc finds them however the bytes arrive.
   const tlog = await readBytes("../../node-mavlink/examples/vtol.tlog")
   for (const size of [tlog.length, 65536, 4096, 7, 1]) {
     const t = new MavLinkTLogPacketSplitter()
     let count = 0
     let first: int? = null
     for (let i = 0; i < tlog.length; i += size) {
-      for (const p of t.push(tlog.slice(i, if (i + size < tlog.length) i + size else tlog.length))) {
+      for (const p of t.push(
+        tlog.slice(i, if (i + size < tlog.length) i + size else tlog.length)
+      )) {
         if (first == null) {
           first = p.timestamp
         }

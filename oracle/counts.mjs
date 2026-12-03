@@ -3,7 +3,7 @@ import { createReadStream } from 'node:fs'
 import { MavLinkPacketSplitter, MavLinkTLogPacketSplitter } from 'node-mavlink'
 import * as mappings from 'mavlink-mappings'
 
-// The magic numbers of the dialects Pico MAVLink generates (minimal, standard, common,
+// The magic numbers of the dialects Pikoc MAVLink generates (minimal, standard, common,
 // ardupilotmega), so both sides know the same messages.
 const magicNumbers = {}
 for (const m of ['minimal', 'standard', 'common', 'ardupilotmega']) {

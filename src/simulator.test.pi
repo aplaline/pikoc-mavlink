@@ -3,11 +3,25 @@ import { delay } from "std/timers"
 import { MavLinkConnection, Received } from "./connection"
 import { MemoryStream } from "./stream"
 import { ParamEncoding, TypedParamValue, showParam } from "./params"
-import { AutopilotVersionRead, CommandCall, ParamList, ParamWrite, VehicleDiscovery } from "./operations"
+import {
+  AutopilotVersionRead,
+  CommandCall,
+  ParamList,
+  ParamWrite,
+  VehicleDiscovery
+} from "./operations"
 import { ParamEncoding as Enc, encodingOf } from "./params"
 import { SimParam, SimulatedAutopilot } from "./simulator"
 import { MavType } from "./dialects/minimal"
-import { Attitude, CommandLong, MavCmd, MavParamType, ParamValue, SysStatus, TimeSync } from "./dialects/common"
+import {
+  Attitude,
+  CommandLong,
+  MavCmd,
+  MavParamType,
+  ParamValue,
+  SysStatus,
+  TimeSync
+} from "./dialects/common"
 import { MavLinkError, MavLinkProtocolV2 } from "./protocol"
 
 async function looksLikeAVehicle(): Promise<void> throws Error {
@@ -28,20 +42,41 @@ async function looksLikeAVehicle(): Promise<void> throws Error {
   gcs.run()
   sim.start(10)
   await delay(35)
-  const list = await new ParamList(gcs, { system: 1, component: 1 }, ParamEncoding.CCast, { quietMs: 30 }).run()
-  const version = await new AutopilotVersionRead(gcs, { system: 1, component: 1 }, { timeoutMs: 100 }).run()
+  const list = await new ParamList(
+    gcs,
+    { system: 1, component: 1 },
+    ParamEncoding.CCast,
+    { quietMs: 30 }
+  ).run()
+  const version = await new AutopilotVersionRead(
+    gcs,
+    { system: 1, component: 1 },
+    { timeoutMs: 100 }
+  ).run()
   expect(version != null && encodingOf(version!.capabilities) == Enc.CCast).toBe(true)
   const calls = new CommandCall(gcs, { system: 1, component: 1 }, { timeoutMs: 100 })
   expect(await calls.setMessageInterval(Attitude.MSG_ID, 250_000)).toBe(0)
   let code = "acked"
   try {
-    await new CommandCall(gcs, { system: 1, component: 1 }, { timeoutMs: 20, retries: 1 }).run(MavCmd.DO_DIGICAM_CONTROL, [1.0])
+    await new CommandCall(
+      gcs,
+      { system: 1, component: 1 },
+      { timeoutMs: 20, retries: 1 }
+    ).run(MavCmd.DO_DIGICAM_CONTROL, [1.0])
   } catch (e: MavLinkError) {
     code = e.code
   }
   expect(code).toBe("TIMEOUT")
   sim.answersVersion = false
-  expect((await new AutopilotVersionRead(gcs, { system: 1, component: 1 }, { timeoutMs: 20, retries: 1 }).run()) == null).toBe(true)
+  expect(
+    (
+      await new AutopilotVersionRead(
+        gcs,
+        { system: 1, component: 1 },
+        { timeoutMs: 20, retries: 1 }
+      ).run()
+    ) == null
+  ).toBe(true)
   let announced = ""
   gcs.on((r: Received) => {
     const m = r.message
@@ -53,7 +88,10 @@ async function looksLikeAVehicle(): Promise<void> throws Error {
   await delay(10)
   expect(announced).toBe("RTL_ALT=2500")
   sim.rounding = ["LOIT_SPEED"]
-  const w = await new ParamWrite(gcs, { system: 1, component: 1 }, ParamEncoding.CCast).run("LOIT_SPEED", TypedParamValue.Real(1000.6, MavParamType.REAL32))
+  const w = await new ParamWrite(gcs, { system: 1, component: 1 }, ParamEncoding.CCast).run(
+    "LOIT_SPEED",
+    TypedParamValue.Real(1000.6, MavParamType.REAL32)
+  )
   sim.stop()
   const v = seen.vehicles()
   expect(v.map((x) => `${x.sysid}/${x.compid} ${MavType.nameOf(x.type) ?? "?"}`).join(",")).toBe("1/1 QUADROTOR")
@@ -74,7 +112,12 @@ async function aThousandParameters(): Promise<void> throws Error {
   gcs.run()
   sim.start(1000)
   const started = Date.now() as int
-  const list = await new ParamList(gcs, { system: 1, component: 1 }, ParamEncoding.CCast, { quietMs: 200 }).run()
+  const list = await new ParamList(
+    gcs,
+    { system: 1, component: 1 },
+    ParamEncoding.CCast,
+    { quietMs: 200 }
+  ).run()
   const took = (Date.now() as int) - started
   sim.stop()
   expect(`${list.count} ${list.complete} ${list.params[1199].id}`).toBe("1200 true PARAM_1199")
@@ -122,17 +165,27 @@ async function keepsTheDefaultsAcrossWrites(): Promise<void> throws Error {
   const ends = MemoryStream.pair()
   const params: SimParam[] = [
     { id: "PLAIN", value: TypedParamValue.Int(5, MavParamType.INT32) },
-    { id: "MOVED", value: TypedParamValue.Int(7, MavParamType.INT32), firmwareDefault: TypedParamValue.Int(3, MavParamType.INT32) },
+    {
+      id: "MOVED",
+      value: TypedParamValue.Int(7, MavParamType.INT32),
+      firmwareDefault: TypedParamValue.Int(3, MavParamType.INT32)
+    },
   ]
   const sim = new SimulatedAutopilot(ends[1], params)
   const gcs = new MavLinkConnection(ends[0])
   gcs.run()
   sim.start(1000)
-  const write = (id: string, v: int) => new ParamWrite(gcs, { system: 1, component: 1 }, ParamEncoding.CCast)
+  const write = (id: string, v: int) => new ParamWrite(
+    gcs,
+    { system: 1, component: 1 },
+    ParamEncoding.CCast
+  )
     .run(id, TypedParamValue.Int(v, MavParamType.INT32))
   await write("PLAIN", 9)
   await write("MOVED", 8)
-  const shown = (i: int) => sim.params[i].firmwareDefault == null ? "none" : showParam(sim.params[i].firmwareDefault!)
+  const shown = (i: int) => sim.params[i].firmwareDefault == null ? "none" : showParam(
+    sim.params[i].firmwareDefault!
+  )
   expect(`${shown(0)} ${shown(1)}`).toBe("5 3")
   await write("PLAIN", 5)
   await write("MOVED", 3)
@@ -167,9 +220,15 @@ async function startsNoTimerOnceStopped(): Promise<void> throws Error {
 }
 
 describe("the simulated autopilot", () => {
-  it("keeps a parameter's firmware default across writes, and drops it once the value is back at it", keepsTheDefaultsAcrossWrites)
+  it(
+    "keeps a parameter's firmware default across writes, and drops it once the value is back at it",
+    keepsTheDefaultsAcrossWrites
+  )
   it("starts no timer once it is stopped", startsNoTimerOnceStopped)
   it("serves a list of 1200 parameters, downloaded complete in well under 3 s", aThousandParameters)
   it("sends heartbeats and telemetry and answers parameter requests", looksLikeAVehicle)
-  it("answers a TIMESYNC request with its time, the request's mirrored, to the one who asked", answersTimeSync)
+  it(
+    "answers a TIMESYNC request with its time, the request's mirrored, to the one who asked",
+    answersTimeSync
+  )
 })

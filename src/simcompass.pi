@@ -9,7 +9,14 @@
 // Faults for tests: `refuse` (the start is answered FAILED), `failWith` (the status a compass ends in instead of SUCCESS, 0 for none), `silent`
 // (the start is acked and nothing else is ever said), `swallowAcks` (that many commands are carried out and not acked).
 import { MavLinkConnection, Received } from "./connection"
-import { CommandAck, CommandLong, MagCalReport, MavResult, MavSeverity, StatusText } from "./dialects/common"
+import {
+  CommandAck,
+  CommandLong,
+  MagCalReport,
+  MavResult,
+  MavSeverity,
+  StatusText
+} from "./dialects/common"
 import { MagCalProgress, MavCmd as ApmCmd } from "./dialects/ardupilotmega"
 import { CompassStatus } from "./compasscal"
 import { wholeNumber } from "./accelcal"
@@ -53,7 +60,11 @@ export class SimCompass {
   readonly states: SimCompassState[] = []
   timer: int = -1
 
-  constructor(conn: MavLinkConnection, armed: () => bool, forMe: (system: int, component: int) => bool) {
+  constructor(
+    conn: MavLinkConnection,
+    armed: () => bool,
+    forMe: (system: int, component: int) => bool
+  ) {
     this.conn = conn
     this.armed = armed
     this.forMe = forMe

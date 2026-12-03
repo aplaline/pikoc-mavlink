@@ -70,7 +70,10 @@ function parsesFilesAndDirectories(): void throws FtpError {
 }
 
 function parsesATimeInAListingWithTime(): void throws FtpError {
-  const l = parseListing(listing(["Fa.BIN\t1200\t1783000000", "Fb.BIN\t5\t0", "Dsub\t0\t1783000001", "S"]), true)
+  const l = parseListing(
+    listing(["Fa.BIN\t1200\t1783000000", "Fb.BIN\t5\t0", "Dsub\t0\t1783000001", "S"]),
+    true
+  )
   expect(l.count).toBe(4)
   expect(l.entries.length).toBe(3)
   expect(l.entries[0].time!).toBe(1783000000)
@@ -108,7 +111,13 @@ function refusesAnEntryWithoutATimeInAListingWithTime(): void {
 
 function refusesNamesThatAreNotUtf8(): void {
   // Two different names that a decoder turns into the same text would be taken for one name twice.
-  const bad: int[][] = [[0x46, 0xFF, 0x09, 0x31, 0], [0x46, 0xC3, 0x09, 0x31, 0], [0x46, 0xC0, 0x80, 0x09, 0x31, 0], [0x46, 0xED, 0xA0, 0x80, 0x09, 0x31, 0], [0x46, 0xF4, 0x90, 0x80, 0x80, 0x09, 0x31, 0]]
+  const bad: int[][] = [
+    [0x46, 0xFF, 0x09, 0x31, 0],
+    [0x46, 0xC3, 0x09, 0x31, 0],
+    [0x46, 0xC0, 0x80, 0x09, 0x31, 0],
+    [0x46, 0xED, 0xA0, 0x80, 0x09, 0x31, 0],
+    [0x46, 0xF4, 0x90, 0x80, 0x80, 0x09, 0x31, 0]
+  ]
   for (const bytes of bad) {
     const b = new Uint8Array(bytes.length)
     for (let i = 0; i < bytes.length; i++) {
@@ -309,7 +318,9 @@ async function fallsBackToThePlainListingAndRemembersIt(): Promise<void> throws 
   expect(first[0].time == null).toBe(true)
   expect(second.length).toBe(3)
   // 16 once (refused), then only the plain one: a page and the end of the listing, for each of the two listings.
-  const opcodes = r.sim.ftpLog.filter((line) => line.startsWith("16 ") || line.startsWith("3 ")).map((line) => line.split(" ")[0])
+  const opcodes = r.sim.ftpLog.filter(
+    (line) => line.startsWith("16 ") || line.startsWith("3 ")
+  ).map((line) => line.split(" ")[0])
   expect(opcodes.join(",")).toBe("16,3,3,3,3")
 }
 
@@ -325,7 +336,9 @@ async function fallsBackToThePlainListingWhenTheTimeOpcodeIsAnsweredWithFail(): 
   expect(again.length).toBe(3)
   expect(client.listMode).toBe(2)
   // 16 once (Fail), then only the plain one.
-  const opcodes = r.sim.ftpLog.filter((line) => line.startsWith("16 ") || line.startsWith("3 ")).map((line) => line.split(" ")[0])
+  const opcodes = r.sim.ftpLog.filter(
+    (line) => line.startsWith("16 ") || line.startsWith("3 ")
+  ).map((line) => line.split(" ")[0])
   expect(opcodes.join(",")).toBe("16,3,3,3,3")
 }
 
@@ -457,7 +470,11 @@ async function listsOnALossyLink(): Promise<void> throws Error {
     r.sim.fsFiles.set(`/APM/LOGS/${20000000 + i}.BIN`, file(i))
   }
   r.sim.ftpLoss = 20
-  const entries = await new FtpClient(r.gcs, VEHICLE, { timeoutMs: 100, retries: 20, session: 7 }).listDirectory("/APM/LOGS")
+  const entries = await new FtpClient(
+    r.gcs,
+    VEHICLE,
+    { timeoutMs: 100, retries: 20, session: 7 }
+  ).listDirectory("/APM/LOGS")
   r.gcs.close()
   expect(entries.length).toBe(40)
   expect(entries[39].name).toBe("20000039.BIN")
@@ -494,7 +511,11 @@ async function stopsAtTheMostEntries(): Promise<void> throws Error {
     r.sim.fsFiles.set(`/L/${i}`, file(1))
   }
   try {
-    await new FtpClient(r.gcs, VEHICLE, { timeoutMs: 2000, retries: 1, session: 7 }).listDirectory("/L")
+    await new FtpClient(
+      r.gcs,
+      VEHICLE,
+      { timeoutMs: 2000, retries: 1, session: 7 }
+    ).listDirectory("/L")
     expect("listed").toBe("refused")
   } catch (e: FtpError) {
     expect(e.code).toBe("FTP_PROTOCOL")
@@ -518,7 +539,11 @@ async function timesOutWhenNothingAnswers(): Promise<void> throws Error {
   const r = withLogs()
   r.sim.ftpMode = "silent"
   try {
-    await new FtpClient(r.gcs, VEHICLE, { timeoutMs: 50, retries: 1, session: 7 }).listDirectory("/APM/LOGS")
+    await new FtpClient(
+      r.gcs,
+      VEHICLE,
+      { timeoutMs: 50, retries: 1, session: 7 }
+    ).listDirectory("/APM/LOGS")
     expect("listed").toBe("refused")
   } catch (e: FtpError) {
     expect(e.code).toBe("FTP_TIMEOUT")
@@ -531,7 +556,11 @@ async function isCancelled(): Promise<void> throws Error {
   const stop = new AbortController()
   stop.abort()
   try {
-    await new FtpClient(r.gcs, VEHICLE, { timeoutMs: 100, retries: 1, session: 7, signal: stop.signal }).listDirectory("/APM/LOGS")
+    await new FtpClient(
+      r.gcs,
+      VEHICLE,
+      { timeoutMs: 100, retries: 1, session: 7, signal: stop.signal }
+    ).listDirectory("/APM/LOGS")
     expect("listed").toBe("refused")
   } catch (e: FtpError) {
     expect(e.code).toBe("FTP_ABORTED")
@@ -541,39 +570,96 @@ async function isCancelled(): Promise<void> throws Error {
 
 describe("the directory listing of the FTP client", () => {
   it("parses files (name and size) and directories", parsesFilesAndDirectories)
-  it("parses a time in a listing with time (0 is none), also for a directory", parsesATimeInAListingWithTime)
-  it("refuses a third field in a plain listing: a name with a tab in it is not a size and a time", refusesATimeInAPlainListing)
-  it("refuses an entry without a time, or with too many fields, in a listing with time", refusesAnEntryWithoutATimeInAListingWithTime)
-  it("refuses names that are not UTF-8, so that none is taken for another", refusesNamesThatAreNotUtf8)
+  it(
+    "parses a time in a listing with time (0 is none), also for a directory",
+    parsesATimeInAListingWithTime
+  )
+  it(
+    "refuses a third field in a plain listing: a name with a tab in it is not a size and a time",
+    refusesATimeInAPlainListing
+  )
+  it(
+    "refuses an entry without a time, or with too many fields, in a listing with time",
+    refusesAnEntryWithoutATimeInAListingWithTime
+  )
+  it(
+    "refuses names that are not UTF-8, so that none is taken for another",
+    refusesNamesThatAreNotUtf8
+  )
   it("accepts names in UTF-8", acceptsNamesInUtf8)
   it("counts a skip entry and does not return it", skipsSkipEntriesButCountsThem)
-  it("ignores zero padding after the last entry, and does not count it", ignoresZeroPaddingAfterTheLastEntry)
-  it("skips empty entries wherever they are, without counting them", skipsEmptyEntriesWhereverTheyAre)
+  it(
+    "ignores zero padding after the last entry, and does not count it",
+    ignoresZeroPaddingAfterTheLastEntry
+  )
+  it(
+    "skips empty entries wherever they are, without counting them",
+    skipsEmptyEntriesWhereverTheyAre
+  )
   it("reads the bytes Copter-4.7.2 sends (captured)", readsTheBytesCopter472Sends)
   it("lists from a server that pads every reply to a full packet", listsFromAServerThatPadsTheReply)
-  it("carries the bytes of a page that cannot be read in the error", carriesTheBytesOfAPageThatCannotBeRead)
+  it(
+    "carries the bytes of a page that cannot be read in the error",
+    carriesTheBytesOfAPageThatCannotBeRead
+  )
   it("leaves out \".\" and \"..\", and counts them", leavesOutDotAndDotDot)
-  it("refuses entries that are not entries: a size that is not a number, none, no name, an unknown kind, more fields", refusesEntriesThatAreNotEntries)
+  it(
+    "refuses entries that are not entries: a size that is not a number, none, no name, an unknown kind, more fields",
+    refusesEntriesThatAreNotEntries
+  )
   it("refuses an entry that is cut off (no NUL)", refusesAnEntryThatIsCutOff)
-  it("lists the logs of a directory: names and sizes, no time unless the vehicle gives one", listsALogDirectory)
-  it("lists directories and files, the root, and a path with a slash at its end", listsDirectoriesAndFilesAndTheRoot)
+  it(
+    "lists the logs of a directory: names and sizes, no time unless the vehicle gives one",
+    listsALogDirectory
+  )
+  it(
+    "lists directories and files, the root, and a path with a slash at its end",
+    listsDirectoriesAndFilesAndTheRoot
+  )
   it("gives the time of a file when the vehicle does", givesTheTimeWhenTheVehicleDoes)
-  it("falls back to the plain listing for firmware without ListDirectoryWithTime, and remembers it", fallsBackToThePlainListingAndRemembersIt)
-  it("falls back to the plain listing when the time opcode is answered with Fail (Copter-4.7.2), and remembers it", fallsBackToThePlainListingWhenTheTimeOpcodeIsAnsweredWithFail)
-  it("asks a plain listing again once when it is answered with Fail, after a reset of the sessions", asksAPlainListingAgainOnFailAfterAReset)
-  it("fails, naming the opcode, when the plain listing stays refused", failsWhenThePlainListingStaysRefusedAndNamesTheOpcode)
+  it(
+    "falls back to the plain listing for firmware without ListDirectoryWithTime, and remembers it",
+    fallsBackToThePlainListingAndRemembersIt
+  )
+  it(
+    "falls back to the plain listing when the time opcode is answered with Fail (Copter-4.7.2), and remembers it",
+    fallsBackToThePlainListingWhenTheTimeOpcodeIsAnsweredWithFail
+  )
+  it(
+    "asks a plain listing again once when it is answered with Fail, after a reset of the sessions",
+    asksAPlainListingAgainOnFailAfterAReset
+  )
+  it(
+    "fails, naming the opcode, when the plain listing stays refused",
+    failsWhenThePlainListingStaysRefusedAndNamesTheOpcode
+  )
   it("names the opcode used in an error", namesTheTimeOpcodeInAnError)
-  it("leaves out a name with a tab in a listing with time (the vehicle writes S)", skipsANameWithATabInAListingWithTime)
-  it("refuses a name with a tab in a plain listing instead of reading it as a size and a time", refusesANameWithATabInAPlainListing)
+  it(
+    "leaves out a name with a tab in a listing with time (the vehicle writes S)",
+    skipsANameWithATabInAListingWithTime
+  )
+  it(
+    "refuses a name with a tab in a plain listing instead of reading it as a size and a time",
+    refusesANameWithATabInAPlainListing
+  )
   it("ends the listing with a terminate also after a failure", endsTheListingAlsoAfterAFailure)
   it("lists an empty directory as empty", listsAnEmptyDirectoryAsEmpty)
-  it("fails as the vehicle says for a directory that is not there", failsForADirectoryThatIsNotThere)
-  it("takes a long listing in pages, each skipping the entries already read", takesManyPagesAndSkipsWhatItHas)
+  it(
+    "fails as the vehicle says for a directory that is not there",
+    failsForADirectoryThatIsNotThere
+  )
+  it(
+    "takes a long listing in pages, each skipping the entries already read",
+    takesManyPagesAndSkipsWhatItHas
+  )
   it("takes pages of one entry", takesPagesOfAGivenSize)
   it("lists on a link that loses packets", listsOnALossyLink)
   it("refuses a listing that repeats its first page", refusesAListingThatRepeatsItsFirstPage)
   it("refuses an Ack with nothing in it and no end of listing", refusesAnAckWithNothingInIt)
-  it("refuses a listing of more entries than the most (a vehicle that never ends one cannot fill the memory)", stopsAtTheMostEntries)
+  it(
+    "refuses a listing of more entries than the most (a vehicle that never ends one cannot fill the memory)",
+    stopsAtTheMostEntries
+  )
   it("refuses a path that does not fit a packet, and sends nothing", refusesAPathThatIsTooLong)
   it("times out when nothing answers", timesOutWhenNothingAnswers)
   it("is cancelled with the signal", isCancelled)

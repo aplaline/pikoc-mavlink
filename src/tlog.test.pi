@@ -5,7 +5,14 @@
 import { describe, it, expect } from "std/test"
 import { Heartbeat, MavType } from "./dialects/minimal"
 import { ParamValue, SysStatus } from "./dialects/common"
-import { TLOG_MAX_FRAME, TLOG_TIMESTAMP_LENGTH, TlogReader, TlogRecord, TlogWriter, signedCopy } from "./tlog"
+import {
+  TLOG_MAX_FRAME,
+  TLOG_TIMESTAMP_LENGTH,
+  TlogReader,
+  TlogRecord,
+  TlogWriter,
+  signedCopy
+} from "./tlog"
 import { MavLinkProtocolV2 } from "./protocol"
 
 /// 2026-11-12 in microseconds since 1970, and a second.
@@ -402,7 +409,9 @@ function endsOnRandomBytesAndKeepsEveryByteAccountedFor(): void {
   for (const chunk of [1, 64, 4096]) {
     const got = readAll(bytes.slice(0, if (chunk == 1) 3000 else 30000), chunk)
     expect(accounted(got.reader)).toBe(true)
-    expect(got.reader.report.bytesInRecords + got.reader.report.bytesUnknown <= 3000 * 10).toBe(true)
+    expect(
+      got.reader.report.bytesInRecords + got.reader.report.bytesUnknown <= 3000 * 10
+    ).toBe(true)
   }
 }
 
@@ -419,22 +428,46 @@ function holdsNoMoreThanARecordWhateverTheChunk(): void {
 }
 
 describe("the tlog reader", () => {
-  it("reads back what the writer wrote, at any chunk size, with the report", roundTripsAtAnyChunkSize)
+  it(
+    "reads back what the writer wrote, at any chunk size, with the report",
+    roundTripsAtAnyChunkSize
+  )
   it("gives the frame as it was on the wire", givesTheFrameAsItWasOnTheWire)
-  it("skips garbage in the middle and finds the next record", skipsGarbageInTheMiddleAndFindsTheNextRecord)
+  it(
+    "skips garbage in the middle and finds the next record",
+    skipsGarbageInTheMiddleAndFindsTheNextRecord
+  )
   it("counts a frame with a wrong CRC and goes on", countsAFrameWithAWrongCrcAndGoesOn)
   it("skips an unknown message whole and counts it", skipsAnUnknownMessageWholeAndCountsIt)
-  it("does not take noise for an unknown frame before the recording has begun", doesNotTakeNoiseForAnUnknownFrameBeforeTheFirstRecord)
+  it(
+    "does not take noise for an unknown frame before the recording has begun",
+    doesNotTakeNoiseForAnUnknownFrameBeforeTheFirstRecord
+  )
   it("recognises a signed frame and does not verify it", recognisesASignedFrameAndDoesNotVerifyIt)
-  it("starts a segment at a step back and at a jump, and keeps the order of the file", startsASegmentAtAStepBackAndAtAJumpButKeepsTheOrder)
-  it("keeps a small step back in the segment and counts it as jitter", aSmallStepBackIsJitterAndStaysInTheSegment)
+  it(
+    "starts a segment at a step back and at a jump, and keeps the order of the file",
+    startsASegmentAtAStepBackAndAtAJumpButKeepsTheOrder
+  )
+  it(
+    "keeps a small step back in the segment and counts it as jitter",
+    aSmallStepBackIsJitterAndStaysInTheSegment
+  )
   it("keeps an unknown frame behind a jitter step", anUnknownFrameBehindAJitterStepIsKeptAndCounted)
-  it("rescans the tail: a false start at the end costs its bytes, the records behind it are given", aFalseStartAtTheEndCostsItsBytesAndTheRecordsBehindItAreGiven)
+  it(
+    "rescans the tail: a false start at the end costs its bytes, the records behind it are given",
+    aFalseStartAtTheEndCostsItsBytesAndTheRecordsBehindItAreGiven
+  )
   it("says a date that cannot be real is no date", saysADateThatCannotBeRealIsNoDate)
   it("takes no record whose time has the top bit set", takesNoRecordWhoseTimeHasTheTopBitSet)
   it("treats a file cut at any byte as cutEnd, not damage", aFileCutAnywhereIsCutEndNotDamage)
   it("ends on a file of one repeated byte", endsOnAFileThatIsOneRepeatedByte)
-  it("ends on huge length fields without keeping more than a record", endsOnHugeLengthFieldsWithoutKeepingMoreThanARecord)
-  it("ends on random bytes with every byte accounted for", endsOnRandomBytesAndKeepsEveryByteAccountedFor)
+  it(
+    "ends on huge length fields without keeping more than a record",
+    endsOnHugeLengthFieldsWithoutKeepingMoreThanARecord
+  )
+  it(
+    "ends on random bytes with every byte accounted for",
+    endsOnRandomBytesAndKeepsEveryByteAccountedFor
+  )
   it("holds no more than a record whatever the chunk", holdsNoMoreThanARecordWhateverTheChunk)
 })

@@ -6,7 +6,13 @@ import { MavLinkConnection } from "./connection"
 import { MemoryStream } from "./stream"
 import { MavLinkPacketParser } from "./protocol"
 import { byteAt } from "./bytes"
-import { StatusMessage, StatusTextAssembler, StatusTextReader, splitStatusText, statusTextFields } from "./statustext"
+import {
+  StatusMessage,
+  StatusTextAssembler,
+  StatusTextReader,
+  splitStatusText,
+  statusTextFields
+} from "./statustext"
 import { SimulatedAutopilot } from "./simulator"
 
 /// `s` as the 50-byte text field of a chunk (cut at 50, NUL-padded).
@@ -46,7 +52,9 @@ const C50: string = "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
 function oneChunk(): void throws Error {
   const a = new StatusTextAssembler()
   // id 0: the message is this chunk, now.
-  expect(show(a.push(1, 1, 6, 0, 0, field(utf8("Arming motors"), 0), 100))).toBe("1/1 sev 6 whole 1: Arming motors")
+  expect(
+    show(a.push(1, 1, 6, 0, 0, field(utf8("Arming motors"), 0), 100))
+  ).toBe("1/1 sev 6 whole 1: Arming motors")
   expect(a.waiting()).toBe(0)
 }
 
@@ -259,13 +267,37 @@ function keepsABoundedNumberWaiting(): void throws Error {
 /// node-mavlink 2.3.0's own frames (the STATUSTEXT interop case): MAVLink 1 has no id or chunk_seq, so the
 /// text is whole; MAVLink 2 carries them.
 function nodeMavlinkFrames(): void throws Error {
-  const v1 = new MavLinkPacketParser().parse(unhex("fe332f5a16fdce44687748424a644e6b50316e586d7146535f79354f6e59737500000000000000000000000000000000000000000000000000cd2f"))
+  const v1 = new MavLinkPacketParser().parse(
+    unhex(
+      "fe332f5a16fdce44687748424a644e6b50316e586d7146535f79354f6e59737500000000000000000000000000000000000000000000000000cd2f"
+    )
+  )
   const a = new StatusTextAssembler()
-  expect(show(a.push(v1.header.sysid, v1.header.compid, byteAt(v1.payload, 0), 0, 0, textOf(v1.payload), 0))).toBe("90/22 sev 206 whole 1: DhwHBJdNkP1nXmqFS_y5OnYsu")
+  expect(
+    show(
+      a.push(v1.header.sysid, v1.header.compid, byteAt(v1.payload, 0), 0, 0, textOf(v1.payload), 0)
+    )
+  ).toBe("90/22 sev 206 whole 1: DhwHBJdNkP1nXmqFS_y5OnYsu")
   // The v2 frame says it is chunk 220 of message 43633 and has a NUL: the last chunk of a message whose
   // other 220 chunks never came.
-  const v2 = new MavLinkPacketParser().parse(unhex("fd3600002f5a16fd0000ce44687748424a644e6b50316e586d7146535f79354f6e5973750000000000000000000000000000000000000000000000000071aadcde67"))
-  expect(show(a.push(v2.header.sysid, v2.header.compid, byteAt(v2.payload, 0), 43633, 220, textOf(v2.payload), 0))).toBe("")
+  const v2 = new MavLinkPacketParser().parse(
+    unhex(
+      "fd3600002f5a16fd0000ce44687748424a644e6b50316e586d7146535f79354f6e5973750000000000000000000000000000000000000000000000000071aadcde67"
+    )
+  )
+  expect(
+    show(
+      a.push(
+        v2.header.sysid,
+        v2.header.compid,
+        byteAt(v2.payload, 0),
+        43633,
+        220,
+        textOf(v2.payload),
+        0
+      )
+    )
+  ).toBe("")
   expect(show(a.expire(1000))).toBe("90/22 sev 206 truncated 0: ")
 }
 
@@ -358,17 +390,35 @@ describe("long STATUSTEXT", () => {
   it("starts again when an id is used again after the message finished", sameIdAgainAfterCompletion)
   it("gives up on a message when its id restarts at chunk 0", aNewMessageOnAnIdThatNeverFinished)
   it("takes a repeated chunk as no more than one", aRepeatedChunkIsHarmless)
-  it("takes a repeated chunk 0 in the middle of a message as a repeat", aRepeatedChunkZeroIsNotANewMessage)
-  it("drops late and repeated chunks of a message that finished", lateAndRepeatedChunksOfAFinishedMessageAreDropped)
+  it(
+    "takes a repeated chunk 0 in the middle of a message as a repeat",
+    aRepeatedChunkZeroIsNotANewMessage
+  )
+  it(
+    "drops late and repeated chunks of a message that finished",
+    lateAndRepeatedChunksOfAFinishedMessageAreDropped
+  )
   it("drops the late chunks of a message that timed out", aMessageThatTimedOutDropsItsLateChunks)
-  it("lets a new message with a different chunk 0 use a finished id", aNewMessageOnAFinishedIdStillGetsThrough)
+  it(
+    "lets a new message with a different chunk 0 use a finished id",
+    aNewMessageOnAFinishedIdStillGetsThrough
+  )
   it("remembers a bounded number of finished messages", remembersABoundedNumberOfFinishedMessages)
-  it("cuts a text every 50 bytes as a vehicle does, even through a character", splitsAtBytesAsAVehicleDoes)
+  it(
+    "cuts a text every 50 bytes as a vehicle does, even through a character",
+    splitsAtBytesAsAVehicleDoes
+  )
   it("refuses to make half a character into a STATUSTEXT", refusesToMakeAHalfCharacterAMessage)
   it("joins UTF-8 that was cut between chunks", utf8CutBetweenChunks)
   it("keeps a bounded number of messages waiting", keepsABoundedNumberWaiting)
-  it("reads node-mavlink's STATUSTEXT frames (MAVLink 1 whole, MAVLink 2 as a lone last chunk)", nodeMavlinkFrames)
+  it(
+    "reads node-mavlink's STATUSTEXT frames (MAVLink 1 whole, MAVLink 2 as a lone last chunk)",
+    nodeMavlinkFrames
+  )
   it("splits a text into the chunks a vehicle sends", splitsTextIntoChunks)
-  it("reads from a connection: out of order, interleaved with a short text, and a lost chunk", readerJoinsOverAConnection)
+  it(
+    "reads from a connection: out of order, interleaved with a short text, and a lost chunk",
+    readerJoinsOverAConnection
+  )
   it("delivers what is waiting when the reader stops", readerDeliversWhatIsWaitingWhenItStops)
 })

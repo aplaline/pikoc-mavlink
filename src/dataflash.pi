@@ -15,7 +15,22 @@
 // Field characters: b B (i8, u8), h H (i16, u16), i I (i32, u32), q Q (i64, u64), f d (f32, f64), n N Z (text of 4, 16, 64
 // bytes), c C (i16, u16 times 0.01), e E (i32, u32 times 0.01), L (i32 times 1e-7: latitude, longitude), M (u8: the flight mode),
 // a (int16[32]: in `DfMessage.lists`, by `list(name)`; the batch samples of ISBD are such arrays). A 64-bit value is held as an f64: exact up to 2^53, which holds microseconds for 285 years.
-import { readChars, readF32, readF64, readI16, readI32, readI64, readI8, readU16, readU32, readU64, readU8, writeF32, writeF64, writeUint } from "./bytes"
+import {
+  readChars,
+  readF32,
+  readF64,
+  readI16,
+  readI32,
+  readI64,
+  readI8,
+  readU16,
+  readU32,
+  readU64,
+  readU8,
+  writeF32,
+  writeF64,
+  writeUint
+} from "./bytes"
 import { ByteStream } from "./stream"
 
 /// The first two bytes of every message.
@@ -73,7 +88,7 @@ export function isTextKind(kind: int): bool {
   return kind == 0x6E || kind == 0x4E || kind == 0x5A
 }
 
-/// `v` as an int, or null when it is not a number or is beyond what an int holds. (Pico's `as` stops the program on a value that
+/// `v` as an int, or null when it is not a number or is beyond what an int holds. (Pikoc's `as` stops the program on a value that
 /// does not fit; the numbers of a log are whatever the log says, so they are looked at first.)
 export function intOf(v: f64): int? {
   if (v != v || v < -9000000000000000000.0 || v > 9000000000000000000.0) {
@@ -121,7 +136,14 @@ export class DfFormat {
   /// Whether a field is an array (`a`): only then do messages of this format carry `lists`.
   public readonly hasArrays: bool
 
-  constructor(type: int, length: int, name: string, format: string, labels: string, fields: DfField[]) {
+  constructor(
+    type: int,
+    length: int,
+    name: string,
+    format: string,
+    labels: string,
+    fields: DfField[]
+  ) {
     this.type = type
     this.length = length
     this.name = name
@@ -310,7 +332,14 @@ function formatFromFmt(payload: Uint8Array, why: string[]): DfFormat? {
 /// Whether an FMT payload is the definition of FMT that the reader has built in (the first message of every log): the type, the
 /// length, the name and the field characters; the names of the columns are ArduPilot's to word ("Columns" in 4.7).
 function isFmtOfFmt(payload: Uint8Array): bool {
-  return readU8(payload, 0) as int == DF_FMT_TYPE && readU8(payload, 1) as int == DF_FMT_LENGTH && readChars(payload, 2, 4) == "FMT" &&
+  return readU8(payload, 0) as int == DF_FMT_TYPE && readU8(
+    payload,
+    1
+  ) as int == DF_FMT_LENGTH && readChars(
+    payload,
+    2,
+    4
+  ) == "FMT" &&
     readChars(payload, 6, 16) == "BBnNZ"
 }
 
@@ -405,7 +434,9 @@ export class DfDecoder {
     for (let i = 0; i < 256; i++) {
       this.formats.push(null)
     }
-    this.formats[DF_FMT_TYPE] = new DfFormat(DF_FMT_TYPE, DF_FMT_LENGTH, "FMT", "BBnNZ", "Type,Length,Name,Format,Columns", [
+    this.formats[
+      DF_FMT_TYPE
+    ] = new DfFormat(DF_FMT_TYPE, DF_FMT_LENGTH, "FMT", "BBnNZ", "Type,Length,Name,Format,Columns", [
       new DfField("Type", 0x42, 0),
       new DfField("Length", 0x42, 1),
       new DfField("Name", 0x6E, 2),
@@ -670,7 +701,10 @@ export class DfIndex {
 }
 
 /// Reads a whole log from `stream` and indexes it, holding only the index.
-export async function indexLog(stream: ByteStream, maxOffsets: int = 1000000): Promise<DfIndex> throws Error {
+export async function indexLog(
+  stream: ByteStream,
+  maxOffsets: int = 1000000
+): Promise<DfIndex> throws Error {
   const reader = new DataFlashReader(stream)
   const index = new DfIndex(maxOffsets)
   while (true) {

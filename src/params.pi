@@ -104,8 +104,12 @@ function castInt(f: f64, type: int): int {
     return 0
   }
   const bits = intBits(type)
-  const lo = if (bits == 0 || bits == 64) -9.0e15 else if (isSigned(type)) -((1 << (bits - 1)) as f64) else 0.0
-  const hi = if (bits == 0 || bits == 64) 9.0e15 else if (isSigned(type)) ((1 << (bits - 1)) - 1) as f64 else ((1 << bits) - 1) as f64
+  const lo = if (bits == 0 || bits == 64) -9.0e15 else if (isSigned(type)) -(
+    (1 << (bits - 1)) as f64
+  ) else 0.0
+  const hi = if (bits == 0 || bits == 64) 9.0e15 else if (isSigned(type)) (
+    (1 << (bits - 1)) - 1
+  ) as f64 else ((1 << bits) - 1) as f64
   if (f <= lo) {
     return lo as int
   }
@@ -116,7 +120,10 @@ function castInt(f: f64, type: int): int {
 }
 
 /// The float field for `value` (its type goes in `param_type`).
-export function encodeParam(value: TypedParamValue, encoding: ParamEncoding): f32 throws ParamError {
+export function encodeParam(
+  value: TypedParamValue,
+  encoding: ParamEncoding
+): f32 throws ParamError {
   match (value) {
     Real { value } => value as f32,
     Int { value, type } => encodeInt(value, type, encoding),
@@ -129,7 +136,10 @@ function encodeInt(v: int, type: int, encoding: ParamEncoding): f32 throws Param
     throw new ParamError("UNSUPPORTED_TYPE", `MAV_PARAM_TYPE ${type} isn't an integer type`)
   }
   if (bits == 64) {
-    throw new ParamError("UNSUPPORTED_TYPE", "64-bit parameters need PARAM_EXT_* (not supported yet)")
+    throw new ParamError(
+      "UNSUPPORTED_TYPE",
+      "64-bit parameters need PARAM_EXT_* (not supported yet)"
+    )
   }
   const lo = if (isSigned(type)) -(1 << (bits - 1)) else 0
   const hi = if (isSigned(type)) (1 << (bits - 1)) - 1 else (1 << bits) - 1

@@ -103,7 +103,16 @@ class Flusher {
 }
 
 /// Rounds of bursts and gap-filling, passing the data on after each, until the file is whole.
-async function rounds(client: FtpClient, s: ReadState, f: Flusher, estimate: int, silenceMs: int, maxAhead: int, progress: (bytes: int, estimate: int) => void throws Error, counts: int[]): Promise<void> throws FtpError {
+async function rounds(
+  client: FtpClient,
+  s: ReadState,
+  f: Flusher,
+  estimate: int,
+  silenceMs: int,
+  maxAhead: int,
+  progress: (bytes: int, estimate: int) => void throws Error,
+  counts: int[]
+): Promise<void> throws FtpError {
   let stalls = 0
   while (!s.complete()) {
     if (client.aborted()) {
@@ -210,7 +219,16 @@ export async function downloadFile(
   try {
     await client.reset()
     estimate = await client.open(path)
-    await rounds(client, s, f, estimate, silenceMs, maxAheadBytes, (bytes: int, est: int) => progress(from + bytes, est), counts)
+    await rounds(
+      client,
+      s,
+      f,
+      estimate,
+      silenceMs,
+      maxAheadBytes,
+      (bytes: int, est: int) => progress(from + bytes, est),
+      counts
+    )
   } catch (e: Error) {
     await keepWhatArrived(f, s, e)
     await client.terminate()
@@ -244,5 +262,16 @@ export async function downloadFile(
   } else {
     crcError = "not asked for"
   }
-  new FileDownload(s.end, startAt, f.crc.crc, verified, crcError, estimate, counts[0], counts[1], s.packets, (Date.now() as int) - started)
+  new FileDownload(
+    s.end,
+    startAt,
+    f.crc.crc,
+    verified,
+    crcError,
+    estimate,
+    counts[0],
+    counts[1],
+    s.packets,
+    (Date.now() as int) - started
+  )
 }

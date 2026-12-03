@@ -11,6 +11,7 @@ import { SigningResult, SigningSetup } from "./signingsetup"
 import { TlogRecorder, TlogSink, TlogTap } from "./tlogrecorder"
 import { Heartbeat } from "./dialects/minimal"
 import { MavCmd, RadioStatus } from "./dialects/common"
+import { copyInto } from "./bytes"
 
 const VEHICLE: Target = { system: 1, component: 1 }
 
@@ -33,7 +34,7 @@ class Sink implements TlogSink {
     const out = new Uint8Array(n)
     let at = 0
     for (const w of writes) {
-      out.setAll(w, at)
+      copyInto(out, w, at)
       at += w.length
     }
     return out
@@ -63,7 +64,11 @@ class Link {
   /// The MAV_RESULT of a command the vehicle answers, or "no answer".
   public async command(): Promise<string> {
     try {
-      const r = await new CommandCall(gcs, VEHICLE, { timeoutMs: 60, retries: 1 }).run(MavCmd.REQUEST_MESSAGE, [148.0])
+      const r = await new CommandCall(
+        gcs,
+        VEHICLE,
+        { timeoutMs: 60, retries: 1 }
+      ).run(MavCmd.REQUEST_MESSAGE, [148.0])
       return `${r}`
     } catch (e: Error) {
       return "no answer"
@@ -147,7 +152,9 @@ async function unsignedIsTreatedByPolicy(): Promise<void> throws Error {
 async function changesTheKeyAndDisables(): Promise<void> throws Error {
   const link = new Link()
   try {
-    expect((await link.setup().provision(policy(SigningKey.fromPassphrase("one")))).confirmed).toBe(true)
+    expect(
+      (await link.setup().provision(policy(SigningKey.fromPassphrase("one")))).confirmed
+    ).toBe(true)
     // A new key goes signed with the old one.
     const two = policy(SigningKey.fromPassphrase("two"))
     expect((await link.setup().provision(two)).confirmed).toBe(true)
@@ -220,7 +227,9 @@ function leaks(text: string, key: Uint8Array): bool {
   for (let i = 0; i < 8; i++) {
     parts.push(`${key[i]}`)
   }
-  return text.toLowerCase().indexOf(hex.encode(key.slice(0, 8))) >= 0 || text.indexOf(parts.join(", ")) >= 0 || text.indexOf(parts.join(",")) >= 0
+  return text.toLowerCase().indexOf(
+    hex.encode(key.slice(0, 8))
+  ) >= 0 || text.indexOf(parts.join(", ")) >= 0 || text.indexOf(parts.join(",")) >= 0
 }
 
 /// Whether `bytes` holds the first 16 bytes of `key` in a row.
@@ -285,10 +294,22 @@ async function theKeyIsNeverShownOrRecorded(): Promise<void> throws Error {
 }
 
 describe("signing setup", () => {
-  it("provisions a key to the simulated vehicle, and signed traffic then works both ways", provisionsAndSignedTrafficWorks)
-  it("then treats unsigned traffic by policy: dropped, RADIO_STATUS taken, a wrong key dropped, USB takes all", unsignedIsTreatedByPolicy)
+  it(
+    "provisions a key to the simulated vehicle, and signed traffic then works both ways",
+    provisionsAndSignedTrafficWorks
+  )
+  it(
+    "then treats unsigned traffic by policy: dropped, RADIO_STATUS taken, a wrong key dropped, USB takes all",
+    unsignedIsTreatedByPolicy
+  )
   it("changes the key over the signed link, and disables signing", changesTheKeyAndDisables)
-  it("leaves the link as it was when nothing confirms, and refuses the all-zero key", notConfirmedLeavesTheLinkAsItWas)
+  it(
+    "leaves the link as it was when nothing confirms, and refuses the all-zero key",
+    notConfirmedLeavesTheLinkAsItWas
+  )
   it("confirms a key the vehicle already took", provisionRecoversALostConfirmation)
-  it("never shows the key in a result, an error or a debug form, and never records it", theKeyIsNeverShownOrRecorded)
+  it(
+    "never shows the key in a result, an error or a debug form, and never records it",
+    theKeyIsNeverShownOrRecorded
+  )
 })

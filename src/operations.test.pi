@@ -5,14 +5,34 @@ import { MavLinkConnection, Received } from "./connection"
 import { MemoryStream } from "./stream"
 import { MavLinkError, MavLinkProtocolV2 } from "./protocol"
 import { ParamEncoding, TypedParamValue, decodeParam, encodeParam, showParam } from "./params"
-import { HeartbeatSender, ParamList, ParamOptions, ParamRead, ParamWrite, Target, VehicleDiscovery } from "./operations"
+import {
+  HeartbeatSender,
+  ParamList,
+  ParamOptions,
+  ParamRead,
+  ParamWrite,
+  Target,
+  VehicleDiscovery
+} from "./operations"
 import { Heartbeat, MavAutopilot, MavType } from "./dialects/minimal"
-import { MavParamType, ParamRequestList, ParamRequestRead, ParamSet, ParamValue } from "./dialects/common"
+import {
+  MavParamType,
+  ParamRequestList,
+  ParamRequestRead,
+  ParamSet,
+  ParamValue
+} from "./dialects/common"
 
 /// A pretend ArduPilot (system 1, component 1, C-cast encoding) with a few parameters.
 class Autopilot {
   public readonly conn: MavLinkConnection
-  readonly names: string[] = ["ARMING_CHECK", "BATT_CAPACITY", "SERIAL0_BAUD", "WPNAV_SPEED", "FENCE_ENABLE"]
+  readonly names: string[] = [
+    "ARMING_CHECK",
+    "BATT_CAPACITY",
+    "SERIAL0_BAUD",
+    "WPNAV_SPEED",
+    "FENCE_ENABLE"
+  ]
   readonly values: TypedParamValue[] = [
     TypedParamValue.Int(1, MavParamType.INT32),
     TypedParamValue.Int(5200, MavParamType.INT32),
@@ -54,7 +74,10 @@ class Autopilot {
       if (i >= 0) {
         const v = decodeParam(m.paramValue, m.paramType as int, ParamEncoding.CCast)
         values[i] = match (v) {
-          Real { value, type } => if (rounding) TypedParamValue.Real(Math.round(value), type) else v,
+          Real { value, type } => if (rounding) TypedParamValue.Real(
+            Math.round(value),
+            type
+          ) else v,
           Int { } => v,
         }
         send(i)
@@ -188,7 +211,12 @@ async function cancels(): Promise<void> throws Error {
   ap.conn.run()
   const ac = new AbortController()
   const started = Date.now() as int
-  const pending = new ParamRead(gcs, VEHICLE, ParamEncoding.CCast, { timeoutMs: 5000, retries: 3, signal: ac.signal }).run("ARMING_CHECK")
+  const pending = new ParamRead(
+    gcs,
+    VEHICLE,
+    ParamEncoding.CCast,
+    { timeoutMs: 5000, retries: 3, signal: ac.signal }
+  ).run("ARMING_CHECK")
   await delay(30)
   ac.abort()
   let code = "read"

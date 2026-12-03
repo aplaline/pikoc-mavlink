@@ -41,7 +41,10 @@ export class TlogEntry {
 }
 
 /// Opens the recording at `path` and indexes it (reads it through once). Close it when done.
-export async function openTlog(path: string, options: TlogOptions = {}): Promise<TlogFile> throws Error {
+export async function openTlog(
+  path: string,
+  options: TlogOptions = {}
+): Promise<TlogFile> throws Error {
   const file = await open(path)
   const index = new TlogFile(path, file, new TlogReader(options))
   try {
@@ -355,7 +358,10 @@ export class TlogPlayer {
   }
 
   /// Calls `deliver` with every record when it is due (see `entries`); the count given.
-  public async play(deliver: (e: TlogEntry) => void, signal: AbortSignal? = null): Promise<int> throws Error {
+  public async play(
+    deliver: (e: TlogEntry) => void,
+    signal: AbortSignal? = null
+  ): Promise<int> throws Error {
     let n = 0
     for await (const e of entries(signal)) {
       deliver(e)

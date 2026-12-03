@@ -7,7 +7,17 @@ import { MavLinkError } from "./protocol"
 import { MavLinkData } from "./data"
 import { ParamEncoding, TypedParamValue, decodeParam, encodeParam, sameParam } from "./params"
 import { Heartbeat, MavAutopilot, MavState, MavType } from "./dialects/minimal"
-import { CommandAck, CommandInt, CommandLong, MavCmd, MavResult, ParamRequestList, ParamRequestRead, ParamSet, ParamValue } from "./dialects/common"
+import {
+  CommandAck,
+  CommandInt,
+  CommandLong,
+  MavCmd,
+  MavResult,
+  ParamRequestList,
+  ParamRequestRead,
+  ParamSet,
+  ParamValue
+} from "./dialects/common"
 import { AutopilotVersion } from "./dialects/standard"
 
 /// Which system and component an operation talks to (component 0: any component of the system).
@@ -17,7 +27,9 @@ export struct Target {
 }
 
 function from(r: Received, t: Target): bool {
-  return r.packet.header.sysid == t.system && (t.component == 0 || r.packet.header.compid == t.component)
+  return r.packet.header.sysid == t.system && (
+    t.component == 0 || r.packet.header.compid == t.component
+  )
 }
 
 /// Sends HEARTBEAT every `intervalMs` (1 s by default) as a ground station, so autopilots know
@@ -149,7 +161,11 @@ function checkAborted(signal: AbortSignal?, what: string): void throws MavLinkEr
 }
 
 function paramOf(m: ParamValue, encoding: ParamEncoding): Param {
-  const p: Param = { id: m.paramId, index: m.paramIndex as int, value: decodeParam(m.paramValue, m.paramType as int, encoding) }
+  const p: Param = {
+    id: m.paramId,
+    index: m.paramIndex as int,
+    value: decodeParam(m.paramValue, m.paramType as int, encoding)
+  }
   return p
 }
 
@@ -168,11 +184,19 @@ export class ParamList {
   lastArrival: int = 0
   /// Called with how many parameters have arrived and how many the autopilot says it has, each time a new one arrives (set it
   /// before `run`). Does not change what `run` does, except that a callback that throws ends it with that error.
-  public progress: (received: int, count: int) => void throws Error = (_received: int, _count: int) => {}
+  public progress: (received: int, count: int) => void throws Error = (
+    _received: int,
+    _count: int
+  ) => {}
   /// The first error the `progress` callback threw: `run` stops and throws it.
   callbackError: Error? = null
 
-  constructor(conn: MavLinkConnection, target: Target, encoding: ParamEncoding, options: ParamOptions = {}) {
+  constructor(
+    conn: MavLinkConnection,
+    target: Target,
+    encoding: ParamEncoding,
+    options: ParamOptions = {}
+  ) {
     this.conn = conn
     this.target = target
     this.encoding = encoding
@@ -199,7 +223,10 @@ export class ParamList {
       }
     }
     const gone = missing()
-    const result: ParamListResult = { params, count: if (count < 0) 0 else count, missing: gone, complete: count >= 0 && gone.length == 0 }
+    const result: ParamListResult = {
+      params,
+      count: if (count < 0) 0 else count, missing: gone, complete: count >= 0 && gone.length == 0
+    }
     return result
   }
 
@@ -270,7 +297,9 @@ export class ParamList {
 
   /// Until nothing arrived for `quietMs`, or everything has.
   async quiet(): Promise<void> throws Error {
-    while ((Date.now() as int) - lastArrival < quietMs && (count < 0 || missing().length > 0) && callbackError == null) {
+    while ((Date.now() as int) - lastArrival < quietMs && (
+      count < 0 || missing().length > 0
+    ) && callbackError == null) {
       checkAborted(signal, "the parameter list")
       await delay(if (quietMs / 10 > 5) quietMs / 10 else 5)
     }
@@ -291,7 +320,12 @@ export class ParamRead {
   readonly retries: int
   readonly signal: AbortSignal?
 
-  constructor(conn: MavLinkConnection, target: Target, encoding: ParamEncoding, options: ParamOptions = {}) {
+  constructor(
+    conn: MavLinkConnection,
+    target: Target,
+    encoding: ParamEncoding,
+    options: ParamOptions = {}
+  ) {
     this.conn = conn
     this.target = target
     this.encoding = encoding
@@ -351,7 +385,12 @@ export class ParamWrite {
   readonly retries: int
   readonly signal: AbortSignal?
 
-  constructor(conn: MavLinkConnection, target: Target, encoding: ParamEncoding, options: ParamOptions = {}) {
+  constructor(
+    conn: MavLinkConnection,
+    target: Target,
+    encoding: ParamEncoding,
+    options: ParamOptions = {}
+  ) {
     this.conn = conn
     this.target = target
     this.encoding = encoding
@@ -489,7 +528,14 @@ export class CommandCall {
   /// longitude in degrees times 1e7 (or any integer the command takes), `z` the altitude (or any float), all in `frame` (a MAV_FRAME).
   /// A position does not lose precision as it does in a COMMAND_LONG's floats. Like `run`: a `TIMEOUT` MavLinkError when nothing acks it,
   /// and with `retries` 0 the command is sent once.
-  public async runInt(command: int, frame: int, params: f64[], x: int, y: int, z: f64): Promise<int> throws Error {
+  public async runInt(
+    command: int,
+    frame: int,
+    params: f64[],
+    x: int,
+    y: int,
+    z: f64
+  ): Promise<int> throws Error {
     return await exchange(command, (_attempt: int) => {
       const c = new CommandInt()
       c.targetSystem = target.system as u8
@@ -518,7 +564,11 @@ export class CommandCall {
       // With no retries (a command that must never be sent twice) ONE wait takes only a FINAL ack (an IN_PROGRESS is let go by,
       // inside the same timeout and with no gap in which an ack could be missed); with retries an IN_PROGRESS is the signal to ask again.
       const finalOnly = retries == 0
-      const reply = conn.waitFor((r: Received) => isAckOf(r, target, command) && !(finalOnly && inProgress(r)), timeoutMs, signal)
+      const reply = conn.waitFor(
+        (r: Received) => isAckOf(r, target, command) && !(finalOnly && inProgress(r)),
+        timeoutMs,
+        signal
+      )
       await conn.send(make(attempt))
       const r = await reply
       if (r != null) {

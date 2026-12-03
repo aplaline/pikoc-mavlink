@@ -1,7 +1,7 @@
 {
-  "name": "pico-mavlink-generator",
+  "name": "pikoc-mavlink-generator",
   "private": true,
-  "description": "Dev-time only: generates the Pico dialect modules from the MAVLink XML",
+  "description": "Dev-time only: generates the Pikoc dialect modules from the MAVLink XML",
   "type": "module",
   "scripts": { "generate": "node generate.mjs" },
   "devDependencies": {

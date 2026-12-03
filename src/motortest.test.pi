@@ -262,18 +262,45 @@ async function aVehicleThatIsNotLandedRefusesAndAnArmedOneDoesNot(): Promise<voi
 
 describe("the motor test", () => {
   it("sends one short test of one motor", startSendsAShortTestOfOneMotor)
-  it("refuses a motor, a throttle or a time outside the limits, and sends nothing", startRefusesWhatIsOutsideTheLimitsAndSendsNothing)
-  it("stops the motor at once with a timeout of 0, naming the motor under test", stopEndsTheTestAtOnce)
-  it("is held by sending the same short test again, and stops on release", holdSendsTheSameShortTestAgainAndStopsOnRelease)
-  it("leaves a vehicle that hears nothing more to stop the motor by itself within the test's time", aVehicleThatHearsNothingMoreStopsTheMotorItself)
-  it("reports a start the vehicle refuses, and sends the stop anyway", aStartTheVehicleRefusesIsReportedAndStillStopped)
+  it(
+    "refuses a motor, a throttle or a time outside the limits, and sends nothing",
+    startRefusesWhatIsOutsideTheLimitsAndSendsNothing
+  )
+  it(
+    "stops the motor at once with a timeout of 0, naming the motor under test",
+    stopEndsTheTestAtOnce
+  )
+  it(
+    "is held by sending the same short test again, and stops on release",
+    holdSendsTheSameShortTestAgainAndStopsOnRelease
+  )
+  it(
+    "leaves a vehicle that hears nothing more to stop the motor by itself within the test's time",
+    aVehicleThatHearsNothingMoreStopsTheMotorItself
+  )
+  it(
+    "reports a start the vehicle refuses, and sends the stop anyway",
+    aStartTheVehicleRefusesIsReportedAndStillStopped
+  )
   it("sends the stop when a start is not acknowledged", aStartThatIsNotAcknowledgedIsStoppedAnyway)
   it("sends a stop that is not acknowledged again", aStopThatIsNotAcknowledgedIsSentAgain)
-  it("says when no stop was acknowledged, after sending it three times", aStopTheVehicleNeverAcknowledgesIsAnErrorTheHoldSurvives)
-  it("sends the stop on release without waiting for the ack of a start", aReleaseDoesNotWaitForTheAckOfAStart)
-  it("does not take a start's late ack for the ack of the stop", aLateAckOfAStartIsNotTheAckOfTheStop)
+  it(
+    "says when no stop was acknowledged, after sending it three times",
+    aStopTheVehicleNeverAcknowledgesIsAnErrorTheHoldSurvives
+  )
+  it(
+    "sends the stop on release without waiting for the ack of a start",
+    aReleaseDoesNotWaitForTheAckOfAStart
+  )
+  it(
+    "does not take a start's late ack for the ack of the stop",
+    aLateAckOfAStartIsNotTheAckOfTheStop
+  )
   it("holds the repeat time to 100 ms .. 1 s", theRepeatTimeIsHeldToItsLimits)
-  it("shows the vehicle's refusal when it is not landed as its answer; an armed vehicle accepts, as ArduPilot's", aVehicleThatIsNotLandedRefusesAndAnArmedOneDoesNot)
+  it(
+    "shows the vehicle's refusal when it is not landed as its answer; an armed vehicle accepts, as ArduPilot's",
+    aVehicleThatIsNotLandedRefusesAndAnArmedOneDoesNot
+  )
 })
 
 async function servoMonitorKeepsTheLatestOfEachPort(): Promise<void> throws Error {
@@ -334,5 +361,8 @@ describe("SERVO_OUTPUT_RAW", () => {
     expect(r.pulses[8]).toBe(1500)
     expect(r.pulses[15]).toBe(2000)
   })
-  it("is kept by the monitor, a port at a time, and read in the simulator's motor outputs", servoMonitorKeepsTheLatestOfEachPort)
+  it(
+    "is kept by the monitor, a port at a time, and read in the simulator's motor outputs",
+    servoMonitorKeepsTheLatestOfEachPort
+  )
 })

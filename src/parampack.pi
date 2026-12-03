@@ -207,7 +207,11 @@ export function decodeParamPack(b: Uint8Array): ParamPack throws ParamPackError 
     const name = textOf(nameBytes, params.length)
     const value = valueAt(b, valueAt0, type)
     if (flags == 1) {
-      const withDefault: PackedParam = { name, value, firmwareDefault: valueAt(b, valueAt0 + size, type) }
+      const withDefault: PackedParam = {
+        name,
+        value,
+        firmwareDefault: valueAt(b, valueAt0 + size, type)
+      }
       params.push(withDefault)
     } else {
       const plain: PackedParam = { name, value }

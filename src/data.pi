@@ -1,10 +1,10 @@
-// The base types every generated dialect builds on (mavlink-mappings' lib/mavlink.ts in Pico).
+// The base types every generated dialect builds on (mavlink-mappings' lib/mavlink.ts in Pikoc).
 
 /// A field of a message, as laid out on the wire: `mavlink-mappings`' `MavLinkPacketField`.
 export class MavLinkPacketField {
   /// The original name, from the XML (`custom_mode`).
   public readonly source: string
-  /// The name in Pico (`customMode`).
+  /// The name in Pikoc (`customMode`).
   public readonly name: string
   /// Where it starts in the payload.
   public readonly offset: int

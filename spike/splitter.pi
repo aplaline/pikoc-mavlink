@@ -1,6 +1,7 @@
-// MV0 spike: node-mavlink's MavLinkPacketSplitter rules in Pico (STX search, length, CRC-extra,
-// resynchronization). Not the library: just a check that the design fits Pico.
+// MV0 spike: node-mavlink's MavLinkPacketSplitter rules in Pikoc (STX search, length, CRC-extra,
+// resynchronization). Not the library: just a check that the design fits Pikoc.
 import { MAGIC } from "./magic"
+import { copyInto } from "../src/bytes"
 
 const STX_V1 = 0xFE
 const STX_V2 = 0xFD
@@ -42,8 +43,8 @@ export class Splitter {
   /// The packets completed by `chunk`, as their bytes.
   public push(chunk: Uint8Array): Uint8Array[] {
     const joined = new Uint8Array(buffer.length + chunk.length)
-    joined.setAll(buffer, 0)
-    joined.setAll(chunk, buffer.length)
+    copyInto(joined, buffer, 0)
+    copyInto(joined, chunk, buffer.length)
     buffer = joined
     const out: Uint8Array[] = []
     while (buffer.length > 0) {
@@ -63,7 +64,9 @@ export class Splitter {
       if (buffer.length < length) {
         break
       }
-      const msgid = if (v2) (buffer[7] as int) | ((buffer[8] as int) << 8) | ((buffer[9] as int) << 16) else buffer[5] as int
+      const msgid = if (v2) (buffer[7] as int) | ((buffer[8] as int) << 8) | (
+        (buffer[9] as int) << 16
+      ) else buffer[5] as int
       const magic = MAGIC.get(msgid)
       if (magic == null) {
         unknown += 1
