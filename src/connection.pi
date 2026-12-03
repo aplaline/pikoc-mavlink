@@ -18,7 +18,10 @@ export function defaultRegistry(): Registry {
 }
 
 /// The packets in `stream`, until it ends (createMavLinkStream).
-export async function* packets(stream: ByteStream, options: SplitterOptions = {}): AsyncIterator<MavLinkPacket> throws Error {
+export async function* packets(
+  stream: ByteStream,
+  options: SplitterOptions = {}
+): AsyncIterator<MavLinkPacket> throws Error {
   const splitter = new MavLinkPacketSplitter(options)
   const parser = new MavLinkPacketParser()
   while (true) {
@@ -98,7 +101,12 @@ export class MavLinkConnection {
     const policy = signingPolicy
     const v2 = protocol
     const frame = if (policy != null && policy!.signOutgoing && v2 instanceof MavLinkProtocolV2) {
-      const signer = new MavLinkProtocolV2(v2.sysid, v2.compid, v2.incompatibilityFlags | MavLinkProtocolV2.IFLAG_SIGNED, v2.compatibilityFlags)
+      const signer = new MavLinkProtocolV2(
+        v2.sysid,
+        v2.compid,
+        v2.incompatibilityFlags | MavLinkProtocolV2.IFLAG_SIGNED,
+        v2.compatibilityFlags
+      )
       policy!.sign(signer.serialize(message, nextSeq()))
     } else {
       protocol.serialize(message, nextSeq())
@@ -109,9 +117,23 @@ export class MavLinkConnection {
 
   /// Sends `message` signed with `key` (MAVLink 2 only) for `linkId`, at `timestamp` (ms since
   /// 1970; default now); the count of bytes sent.
-  public async sendSigned(message: MavLinkData, key: Uint8Array, linkId: int = 1, timestamp: int? = null): Promise<int> throws Error {
-    const signer = new MavLinkProtocolV2(protocol.sysid, protocol.compid, MavLinkProtocolV2.IFLAG_SIGNED)
-    const frame = signer.sign(signer.serialize(message, nextSeq()), linkId, key, timestamp ?? (Date.now() as int))
+  public async sendSigned(
+    message: MavLinkData,
+    key: Uint8Array,
+    linkId: int = 1,
+    timestamp: int? = null
+  ): Promise<int> throws Error {
+    const signer = new MavLinkProtocolV2(
+      protocol.sysid,
+      protocol.compid,
+      MavLinkProtocolV2.IFLAG_SIGNED
+    )
+    const frame = signer.sign(
+      signer.serialize(message, nextSeq()),
+      linkId,
+      key,
+      timestamp ?? (Date.now() as int)
+    )
     await stream.write(frame)
     return frame.length
   }
@@ -129,7 +151,10 @@ export class MavLinkConnection {
         continue
       }
       const info = registry.get(p.header.msgid)
-      const r: Received = { packet: p, message: if (info == null) null else p.protocol.data(p.payload, info!) }
+      const r: Received = {
+        packet: p,
+        message: if (info == null) null else p.protocol.data(p.payload, info!)
+      }
       yield r
     }
   }
@@ -164,8 +189,15 @@ export class MavLinkConnection {
 
   /// The first message (while `run()` runs) that `accept` accepts, or null after `timeoutMs` (or
   /// as soon as `signal` aborts).
-  public waitFor(accept: (r: Received) => bool, timeoutMs: int, signal: AbortSignal? = null): Promise<Received?, Error> {
-    new Promise<Received?, Error>((resolve: (value: Received?) => void, _reject: (error: Error) => void) => {
+  public waitFor(
+    accept: (r: Received) => bool,
+    timeoutMs: int,
+    signal: AbortSignal? = null
+  ): Promise<Received?, Error> {
+    new Promise<Received?, Error>((
+      resolve: (value: Received?) => void,
+      _reject: (error: Error) => void
+    ) => {
       const w = new Waiter(resolve)
       if (signal != null) {
         const s = signal!

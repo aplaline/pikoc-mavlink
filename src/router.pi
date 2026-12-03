@@ -248,7 +248,10 @@ export class MavLinkRouter implements ByteStream {
     if (ended()) {
       return Promise.resolve<Uint8Array?>(null)
     }
-    new Promise<Uint8Array?, Error>((resolve: (value: Uint8Array?) => void, _reject: (error: Error) => void) => {
+    new Promise<Uint8Array?, Error>((
+      resolve: (value: Uint8Array?) => void,
+      _reject: (error: Error) => void
+    ) => {
       this.waiting = resolve
     })
   }
@@ -277,7 +280,10 @@ export class MavLinkRouter implements ByteStream {
       accepted = await sendToAny(rest, bytes)
     }
     if (!accepted) {
-      throw new MavLinkError("NO_LINK", if (links.length == 0) "the router has no links" else "no link took the frame")
+      throw new MavLinkError(
+        "NO_LINK",
+        if (links.length == 0) "the router has no links" else "no link took the frame"
+      )
     }
   }
 
@@ -380,7 +386,12 @@ export class MavLinkRouter implements ByteStream {
     }
     if (forward) {
       const to = addressee(frame)
-      const targets = if (to.system == 0) others(link.id) else reaching(to.system, to.component, now, link.id)
+      const targets = if (to.system == 0) others(link.id) else reaching(
+        to.system,
+        to.component,
+        now,
+        link.id
+      )
       for (const id of targets) {
         forwarded += 1
         sendTo(links[id], frame, now + writeTimeoutMs)
@@ -466,7 +477,8 @@ export class MavLinkRouter implements ByteStream {
     for (const id of on!) {
       const l = links[id]
       const at = l.heard.get(source)
-      if (id != except && l.usable() && at != null && now - at! <= routeTtlMs && !out.includes(id)) {
+      if (id != except && l.usable() && at != null && now - at! <= routeTtlMs &&
+          !out.includes(id)) {
         out.push(id)
       }
     }
@@ -566,7 +578,12 @@ export class MavLinkRouter implements ByteStream {
     })
   }
 
-  async attempt(link: Link, frame: Uint8Array, deadline: int, settled: (linkId: int, taken: bool) => void): Promise<void> {
+  async attempt(
+    link: Link,
+    frame: Uint8Array,
+    deadline: int,
+    settled: (linkId: int, taken: bool) => void
+  ): Promise<void> {
     const taken = await sendTo(link, frame, deadline)
     settled(link.id, taken)
   }
@@ -577,7 +594,10 @@ export class MavLinkRouter implements ByteStream {
       link.busy = true
       return
     }
-    await new Promise<bool, Error>((resolve: (value: bool) => void, _reject: (error: Error) => void) => {
+    await new Promise<bool, Error>((
+      resolve: (value: bool) => void,
+      _reject: (error: Error) => void
+    ) => {
       link.waiters.push(resolve)
     })
   }

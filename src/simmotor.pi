@@ -9,7 +9,14 @@
 // for: a test of the helper checks that it is never above 2), `maxThrottle`, `lastMotor`, `running()`. Faults for tests: `refuse` (every test
 // is answered FAILED), `swallowAcks` (the next commands are carried out and not acknowledged: an ack lost on the link).
 import { MavLinkConnection, Received } from "./connection"
-import { CommandAck, CommandLong, MavCmd, MavResult, MavSeverity, StatusText } from "./dialects/common"
+import {
+  CommandAck,
+  CommandLong,
+  MavCmd,
+  MavResult,
+  MavSeverity,
+  StatusText
+} from "./dialects/common"
 import { wholeNumber } from "./accelcal"
 
 /// The longest timeout the vehicle takes (seconds).
@@ -43,7 +50,11 @@ export class SimMotors {
   throttle: f64 = 0.0
   endsAt: int = 0
 
-  constructor(conn: MavLinkConnection, armed: () => bool, forMe: (system: int, component: int) => bool) {
+  constructor(
+    conn: MavLinkConnection,
+    armed: () => bool,
+    forMe: (system: int, component: int) => bool
+  ) {
     this.conn = conn
     this.armed = armed
     this.forMe = forMe
@@ -163,7 +174,9 @@ export class SimMotors {
     starts += 1
     motor = motorNumber
     throttle = percent
-    endsAt = (Date.now() as int) + Math.round((if (seconds > VEHICLE_MAX_SECONDS) VEHICLE_MAX_SECONDS else seconds) * 1000.0) as int
+    endsAt = (Date.now() as int) + Math.round(
+      (if (seconds > VEHICLE_MAX_SECONDS) VEHICLE_MAX_SECONDS else seconds) * 1000.0
+    ) as int
     answer(MavResult.ACCEPTED)
   }
 }

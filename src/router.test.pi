@@ -4,7 +4,12 @@ import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
 import { MavLinkConnection, Received } from "./connection"
 import { ByteStream, MemoryStream } from "./stream"
-import { MavLinkError, MavLinkPacketSignature, MavLinkProtocolV1, MavLinkProtocolV2 } from "./protocol"
+import {
+  MavLinkError,
+  MavLinkPacketSignature,
+  MavLinkProtocolV1,
+  MavLinkProtocolV2
+} from "./protocol"
 import { ParamEncoding, TypedParamValue, showParam } from "./params"
 import { ParamList, ParamOptions, ParamRead, ParamWrite, VehicleDiscovery } from "./operations"
 import { MavLinkRouter } from "./router"
@@ -48,7 +53,10 @@ class Stuck implements ByteStream {
   }
 
   public async write(bytes: Uint8Array): Promise<void> throws Error {
-    await new Promise<bool, Error>((_resolve: (value: bool) => void, _reject: (error: Error) => void) => {})
+    await new Promise<bool, Error>((
+      _resolve: (value: bool) => void,
+      _reject: (error: Error) => void
+    ) => {})
   }
 
   public close(): void {
@@ -75,7 +83,10 @@ class Gate implements ByteStream {
   public async write(bytes: Uint8Array): Promise<void> throws Error {
     if (first) {
       first = false
-      await new Promise<bool, Error>((resolve: (value: bool) => void, _reject: (error: Error) => void) => {
+      await new Promise<bool, Error>((
+        resolve: (value: bool) => void,
+        _reject: (error: Error) => void
+      ) => {
         this.opener = resolve
       })
     }
@@ -221,18 +232,43 @@ async function twoVehiclesOnOneConnection(): Promise<void> throws Error {
 
   // A request for vehicle 2 goes down its link only, and only its parameters come back.
   const toA = tapA.writes
-  const listB = await new ParamList(gcs, { system: 2, component: 1 }, ParamEncoding.CCast, FAST).run()
+  const listB = await new ParamList(
+    gcs,
+    { system: 2, component: 1 },
+    ParamEncoding.CCast,
+    FAST
+  ).run()
   expect(`${listB.count} ${listB.complete} ${listB.params.map((p) => p.id).join(",")}`).toBe("3 true FS_THR_ENABLE,RTL_ALT,WPNAV_SPEED")
   expect(tapA.writes).toBe(toA)
 
-  const listA = await new ParamList(gcs, { system: 1, component: 1 }, ParamEncoding.CCast, FAST).run()
+  const listA = await new ParamList(
+    gcs,
+    { system: 1, component: 1 },
+    ParamEncoding.CCast,
+    FAST
+  ).run()
   expect(`${listA.count} ${listA.complete} ${listA.params[0].id}`).toBe("12 true ARMING_CHECK")
 
   // A write to one vehicle changes that vehicle and no other.
-  const written = await new ParamWrite(gcs, { system: 2, component: 1 }, ParamEncoding.CCast, FAST).run("RTL_ALT", TypedParamValue.Int(3500, MavParamType.INT32))
+  const written = await new ParamWrite(
+    gcs,
+    { system: 2, component: 1 },
+    ParamEncoding.CCast,
+    FAST
+  ).run("RTL_ALT", TypedParamValue.Int(3500, MavParamType.INT32))
   expect(`${showParam(written.param.value)} ${written.verified}`).toBe("3500 true")
-  const rtlA = await new ParamRead(gcs, { system: 1, component: 1 }, ParamEncoding.CCast, FAST).run("RTL_ALT")
-  const rtlB = await new ParamRead(gcs, { system: 2, component: 1 }, ParamEncoding.CCast, FAST).run("RTL_ALT")
+  const rtlA = await new ParamRead(
+    gcs,
+    { system: 1, component: 1 },
+    ParamEncoding.CCast,
+    FAST
+  ).run("RTL_ALT")
+  const rtlB = await new ParamRead(
+    gcs,
+    { system: 2, component: 1 },
+    ParamEncoding.CCast,
+    FAST
+  ).run("RTL_ALT")
   expect(`${showParam(rtlA.value)} ${showParam(rtlB.value)}`).toBe("1500 3500")
   simA.stop()
   simB.stop()
@@ -275,7 +311,12 @@ async function oneVehicleOnTwoLinksWithOneDropped(): Promise<void> throws Error 
   expect(`${router.linkInfo()[0].up} ${router.linkInfo()[1].up}`).toBe("true false")
   expect(seqs.length > before).toBe(true)
   expect(unique(seqs)).toBe(true)
-  const list = await new ParamList(gcs, { system: 1, component: 1 }, ParamEncoding.CCast, FAST).run()
+  const list = await new ParamList(
+    gcs,
+    { system: 1, component: 1 },
+    ParamEncoding.CCast,
+    FAST
+  ).run()
   expect(`${list.count} ${list.complete}`).toBe("12 true")
   sim.stop()
   gcs.close()
@@ -680,7 +721,12 @@ async function aStalledLinkDoesNotHoldUpTheOthers(): Promise<void> throws Error 
 }
 
 function clampsOptionsThatCouldNotWork(): void throws Error {
-  const router = new MavLinkRouter({ maxRoutesPerLink: 0, maxQueued: -5, maxWaitingWrites: 0, writeTimeoutMs: 0 })
+  const router = new MavLinkRouter({
+    maxRoutesPerLink: 0,
+    maxQueued: -5,
+    maxWaitingWrites: 0,
+    writeTimeoutMs: 0
+  })
   expect(`${router.maxRoutesPerLink} ${router.maxQueued} ${router.maxWaitingWrites} ${router.writeTimeoutMs}`).toBe("1 1 1 1")
 }
 
@@ -707,7 +753,11 @@ async function returnsOnceOneLinkTookTheFrame(): Promise<void> throws Error {
 }
 
 /// Writes `frame` and notes how it went.
-async function tryWrite(router: MavLinkRouter, frame: Uint8Array, results: string[]): Promise<void> throws Error {
+async function tryWrite(
+  router: MavLinkRouter,
+  frame: Uint8Array,
+  results: string[]
+): Promise<void> throws Error {
   try {
     await router.write(frame)
     results.push("ok")
@@ -946,28 +996,70 @@ async function endsWhenEveryLinkEnds(): Promise<void> throws Error {
 }
 
 describe("the router", () => {
-  it("serves two vehicles on one connection, each reached by its own link", twoVehiclesOnOneConnection)
-  it("serves one vehicle on two links, delivering once, and goes on when one is dropped", oneVehicleOnTwoLinksWithOneDropped)
-  it("drops duplicates, only within the window and only for the same message", dropsDuplicatesOnceAndOnlyWithinTheWindow)
+  it(
+    "serves two vehicles on one connection, each reached by its own link",
+    twoVehiclesOnOneConnection
+  )
+  it(
+    "serves one vehicle on two links, delivering once, and goes on when one is dropped",
+    oneVehicleOnTwoLinksWithOneDropped
+  )
+  it(
+    "drops duplicates, only within the window and only for the same message",
+    dropsDuplicatesOnceAndOnlyWithinTheWindow
+  )
   it("keeps frames whole when links interleave", keepsFramesWholeWhenLinksInterleave)
-  it("forwards broadcasts to the other links and targeted messages to the link that reaches them", forwardsByTheRoutingRules)
+  it(
+    "forwards broadcasts to the other links and targeted messages to the link that reaches them",
+    forwardsByTheRoutingRules
+  )
   it("forwards nothing unless asked", doesNotForwardUnlessAsked)
   it("passes over a link that fails to take a frame", passesOverALinkThatFails)
-  it("marks a link that fails to take a frame down, and falls back to the others", marksAFailingLinkDownAndFallsBack)
-  it("fails to write when no link takes the frame, or there is none", writingFailsWhenNoLinkTakesTheFrame)
-  it("delivers a repeat of a frame on the same link, a duplicate only on another", deliversARepeatOnTheSameLink)
+  it(
+    "marks a link that fails to take a frame down, and falls back to the others",
+    marksAFailingLinkDownAndFallsBack
+  )
+  it(
+    "fails to write when no link takes the frame, or there is none",
+    writingFailsWhenNoLinkTakesTheFrame
+  )
+  it(
+    "delivers a repeat of a frame on the same link, a duplicate only on another",
+    deliversARepeatOnTheSameLink
+  )
   it("bounds and expires the senders it remembers", boundsAndExpiresWhatItRemembersOfSenders)
   it("drops the oldest frames when nobody reads", dropsTheOldestFramesWhenNobodyReads)
   it("keeps the queue small when nobody reads", keepsTheQueueSmallWhenNobodyReads)
   it("brings a failed link back when it delivers again", bringsAFailedLinkBackWhenItDeliversAgain)
-  it("does not let a stalled link hold up the others, or pile up writes", aStalledLinkDoesNotHoldUpTheOthers)
+  it(
+    "does not let a stalled link hold up the others, or pile up writes",
+    aStalledLinkDoesNotHoldUpTheOthers
+  )
   it("raises options that could not work to 1", clampsOptionsThatCouldNotWork)
-  it("returns as soon as one link took the frame, though another never settles", returnsOnceOneLinkTookTheFrame)
-  it("falls back to the other links when the only route never settles", fallsBackWhenTheOnlyRouteNeverSettles)
-  it("does not send frames that were told they failed when a stuck write frees up", doesNotSendOldFramesWhenAStuckWriteFrees)
-  it("does not send a frame on the route after it went by the fallback", doesNotSendOldFramesOnTheRouteAfterTheyWentByTheFallback)
-  it("routes MAVLink 1 and forwards signed frames untouched", routesMavlink1AndForwardsSignedFramesUntouched)
+  it(
+    "returns as soon as one link took the frame, though another never settles",
+    returnsOnceOneLinkTookTheFrame
+  )
+  it(
+    "falls back to the other links when the only route never settles",
+    fallsBackWhenTheOnlyRouteNeverSettles
+  )
+  it(
+    "does not send frames that were told they failed when a stuck write frees up",
+    doesNotSendOldFramesWhenAStuckWriteFrees
+  )
+  it(
+    "does not send a frame on the route after it went by the fallback",
+    doesNotSendOldFramesOnTheRouteAfterTheyWentByTheFallback
+  )
+  it(
+    "routes MAVLink 1 and forwards signed frames untouched",
+    routesMavlink1AndForwardsSignedFramesUntouched
+  )
   it("writes to a link one frame at a time, in order", writesToALinkOneAtATime)
-  it("keeps reading after every link ended, when asked to", keepsReadingWhenAskedToAfterEveryLinkEnded)
+  it(
+    "keeps reading after every link ended, when asked to",
+    keepsReadingWhenAskedToAfterEveryLinkEnded
+  )
   it("ends when every link has ended", endsWhenEveryLinkEnds)
 })

@@ -1,6 +1,15 @@
 // The package's entry point exports what an application needs, dialects included.
 import { describe, it, expect } from "std/test"
-import { ArdupilotmegaSimState, Heartbeat, MavLinkProtocolV2, MavType, MissionEntry, MissionItem, SimState, commonRegistry } from "../index"
+import {
+  ArdupilotmegaSimState,
+  Heartbeat,
+  MavLinkProtocolV2,
+  MavType,
+  MissionEntry,
+  MissionItem,
+  SimState,
+  commonRegistry
+} from "../index"
 
 function exportsEverything(): void {
   expect(new MavLinkProtocolV2().serialize(new Heartbeat(), 0)[0]).toBe(0xFD)

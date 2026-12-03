@@ -12,7 +12,8 @@ export const UP_AFTER_MS: int = 10_000
 
 /// Whether `r` says the vehicle at `target` is up: its "AHRS: EKF3 active", or an ATTITUDE with an uptime of `minUptimeMs`.
 function saysUp(r: Received, target: Target, minUptimeMs: int): bool {
-  if (r.packet.header.sysid != target.system || (target.component != 0 && r.packet.header.compid != target.component)) {
+  if (r.packet.header.sysid != target.system ||
+      (target.component != 0 && r.packet.header.compid != target.component)) {
     return false
   }
   const m = r.message

@@ -3,7 +3,7 @@
 import { digest } from "std/crypto"
 import { hex } from "std/encoding"
 import { MavLinkData, MessageInfo } from "./data"
-import { readUint, writeUint } from "./bytes"
+import { copyInto, readUint, writeUint } from "./bytes"
 import { x25crc } from "./crc"
 
 export const CHECKSUM_LENGTH: int = 2
@@ -57,7 +57,10 @@ export abstract class MavLinkProtocol {
   public abstract serialize(message: MavLinkData, seq: int): Uint8Array throws MavLinkError
 
   /// The header of `frame`.
-  public abstract header(frame: Uint8Array, timestamp: int? = null): MavLinkPacketHeader throws MavLinkError
+  public abstract header(
+    frame: Uint8Array,
+    timestamp: int? = null
+  ): MavLinkPacketHeader throws MavLinkError
 
   /// The checksum `frame` carries.
   public crc(frame: Uint8Array): int {
@@ -71,7 +74,10 @@ export abstract class MavLinkProtocol {
   }
 
   /// The signature of `frame`, if it's a signed MAVLink 2 frame.
-  public virtual signature(frame: Uint8Array, header: MavLinkPacketHeader): MavLinkPacketSignature? {
+  public virtual signature(
+    frame: Uint8Array,
+    header: MavLinkPacketHeader
+  ): MavLinkPacketSignature? {
     return null
   }
 
@@ -136,8 +142,12 @@ export class MavLinkProtocolV1 extends MavLinkProtocol {
     finish(frame, info.magic)
   }
 
-  public override header(frame: Uint8Array, timestamp: int? = null): MavLinkPacketHeader throws MavLinkError {
-    if (frame.length < MavLinkProtocolV1.PAYLOAD_OFFSET || frame[0] != MavLinkProtocolV1.START_BYTE) {
+  public override header(
+    frame: Uint8Array,
+    timestamp: int? = null
+  ): MavLinkPacketHeader throws MavLinkError {
+    if (frame.length < MavLinkProtocolV1.PAYLOAD_OFFSET ||
+        frame[0] != MavLinkProtocolV1.START_BYTE) {
       throw new MavLinkError("INVALID_START_BYTE", "not a MAVLink 1 frame")
     }
     const h = new MavLinkPacketHeader()
@@ -215,7 +225,7 @@ export class MavLinkProtocolV2 extends MavLinkProtocol {
   /// `key`, at `timestamp` (ms since 1970).
   public sign(frame: Uint8Array, linkId: int, key: Uint8Array, timestamp: int): Uint8Array {
     const signed = new Uint8Array(frame.length + SIGNATURE_LENGTH)
-    signed.setAll(frame, 0)
+    copyInto(signed, frame, 0)
     const s = new MavLinkPacketSignature(signed)
     s.setLinkId(linkId)
     s.setTimestamp((timestamp - MavLinkProtocolV2.SIGNATURE_START_TIME) * 100)
@@ -223,8 +233,12 @@ export class MavLinkProtocolV2 extends MavLinkProtocol {
     return signed
   }
 
-  public override header(frame: Uint8Array, timestamp: int? = null): MavLinkPacketHeader throws MavLinkError {
-    if (frame.length < MavLinkProtocolV2.PAYLOAD_OFFSET || frame[0] != MavLinkProtocolV2.START_BYTE) {
+  public override header(
+    frame: Uint8Array,
+    timestamp: int? = null
+  ): MavLinkPacketHeader throws MavLinkError {
+    if (frame.length < MavLinkProtocolV2.PAYLOAD_OFFSET ||
+        frame[0] != MavLinkProtocolV2.START_BYTE) {
       throw new MavLinkError("INVALID_START_BYTE", "not a MAVLink 2 frame")
     }
     const h = new MavLinkPacketHeader()
@@ -240,7 +254,10 @@ export class MavLinkProtocolV2 extends MavLinkProtocol {
     return h
   }
 
-  public override signature(frame: Uint8Array, header: MavLinkPacketHeader): MavLinkPacketSignature? {
+  public override signature(
+    frame: Uint8Array,
+    header: MavLinkPacketHeader
+  ): MavLinkPacketSignature? {
     if ((header.incompatibilityFlags & MavLinkProtocolV2.IFLAG_SIGNED) != 0) new MavLinkPacketSignature(frame) else null
   }
 }
@@ -294,8 +311,8 @@ export class MavLinkPacketSignature {
   /// The signature this frame should carry under `key`.
   public calculate(key: Uint8Array): Uint8Array {
     const data = new Uint8Array(key.length + frame.length - 6)
-    data.setAll(key, 0)
-    data.setAll(frame.slice(0, frame.length - 6), key.length)
+    copyInto(data, key, 0)
+    copyInto(data, frame.slice(0, frame.length - 6), key.length)
     digest("SHA-256", data).slice(0, 6)
   }
 

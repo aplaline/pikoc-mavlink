@@ -134,7 +134,8 @@ class FakeFtp {
         }
       }
     }
-    if (emptyAcks && (req.opcode == FtpOpcode.OPEN_FILE_RO || req.opcode == FtpOpcode.READ_FILE) && p.opcode == FtpOpcode.ACK) {
+    if (emptyAcks && (req.opcode == FtpOpcode.OPEN_FILE_RO || req.opcode == FtpOpcode.READ_FILE) &&
+        p.opcode == FtpOpcode.ACK) {
       p.data = new Uint8Array(0)
       p.size = 0
     }
@@ -294,11 +295,22 @@ function nackErrors(): void {
   const p = new FtpPacket()
   p.opcode = FtpOpcode.NACK
   const cases: int[][] = [
-    [FtpNack.EOF, 0], [FtpNack.FILE_NOT_FOUND, 0], [FtpNack.NO_SESSIONS_AVAILABLE, 0], [FtpNack.INVALID_SESSION, 0],
+    [FtpNack.EOF, 0], [FtpNack.FILE_NOT_FOUND, 0], [
+      FtpNack.NO_SESSIONS_AVAILABLE,
+      0
+    ], [FtpNack.INVALID_SESSION, 0],
     [FtpNack.FILE_PROTECTED, 0], [FtpNack.FILE_EXISTS, 0], [FtpNack.FAIL_ERRNO, 22], [FtpNack.FAIL, 0], [FtpNack.UNKNOWN_COMMAND, 0],
   ]
   const names = [
-    "FTP_EOF", "FTP_NOT_FOUND", "FTP_NO_SESSIONS", "FTP_INVALID_SESSION", "FTP_PROTECTED", "FTP_EXISTS", "FTP_ERRNO", "FTP_FAILED", "FTP_UNKNOWN_COMMAND",
+    "FTP_EOF",
+    "FTP_NOT_FOUND",
+    "FTP_NO_SESSIONS",
+    "FTP_INVALID_SESSION",
+    "FTP_PROTECTED",
+    "FTP_EXISTS",
+    "FTP_ERRNO",
+    "FTP_FAILED",
+    "FTP_UNKNOWN_COMMAND"
   ]
   for (let i = 0; i < cases.length; i++) {
     p.data = new Uint8Array(2)
@@ -335,7 +347,9 @@ async function readsAFile(): Promise<void> throws Error {
   r.gcs.close()
   expect(got).toBe(600)
   // Reset, open, three reads and the read that finds the end, terminate: in that order, on the client's session.
-  expect(r.server.log.map((line) => line.split(" ")[0] + line.split(" ")[1]).join(",")).toBe("2s0,4s7,5s7,5s7,5s7,5s7,1s7")
+  expect(
+    r.server.log.map((line) => line.split(" ")[0] + line.split(" ")[1]).join(",")
+  ).toBe("2s0,4s7,5s7,5s7,5s7,5s7,1s7")
 }
 
 async function everyReadAsksForTheSameSize(): Promise<void> throws Error {
@@ -454,7 +468,11 @@ async function abortsAndTerminates(): Promise<void> throws Error {
   const r = rig()
   r.server.file = fileOf(300)
   const ac = new AbortController()
-  const client = new FtpClient(r.gcs, VEHICLE, { timeoutMs: 400, retries: 3, session: 7, signal: ac.signal })
+  const client = new FtpClient(
+    r.gcs,
+    VEHICLE,
+    { timeoutMs: 400, retries: 3, session: 7, signal: ac.signal }
+  )
   await client.open(PATH)
   // The vehicle goes quiet; the user cancels while a read waits for its reply.
   r.server.silent = true
@@ -478,7 +496,11 @@ async function abortsBeforeAsking(): Promise<void> throws Error {
   const r = rig()
   const ac = new AbortController()
   ac.abort()
-  const client = new FtpClient(r.gcs, VEHICLE, { timeoutMs: 60, retries: 1, session: 7, signal: ac.signal })
+  const client = new FtpClient(
+    r.gcs,
+    VEHICLE,
+    { timeoutMs: 60, retries: 1, session: 7, signal: ac.signal }
+  )
   try {
     await client.open(PATH)
     expect("opened").toBe("aborted")
@@ -555,7 +577,11 @@ async function bringsOptionsIntoRange(): Promise<void> throws Error {
   const r = rig()
   r.server.file = fileOf(600)
   // Over-large, zero and negative values do not wrap, read nothing or skip sending.
-  const client = new FtpClient(r.gcs, VEHICLE, { timeoutMs: 60, retries: -3, readSize: 1000, session: 300 })
+  const client = new FtpClient(
+    r.gcs,
+    VEHICLE,
+    { timeoutMs: 60, retries: -3, readSize: 1000, session: 300 }
+  )
   expect(`${client.readSize} ${client.session}`).toBe("239 255")
   expect((await client.open(PATH))).toBe(600)
   const chunk = await client.read(0)
@@ -584,8 +610,14 @@ function messageCarriesThePacket(): void throws FtpError {
 describe("the FTP packet", () => {
   it("lays out its header as documented", packetBytes)
   it("round-trips every opcode, with the most data and the extreme values", roundTripsEveryOpcode)
-  it("refuses payloads that are not packets, and more data than a packet carries", packetsThatAreNotOnes)
-  it("rides in FILE_TRANSFER_PROTOCOL with the target and 251 payload bytes", messageCarriesThePacket)
+  it(
+    "refuses payloads that are not packets, and more data than a packet carries",
+    packetsThatAreNotOnes
+  )
+  it(
+    "rides in FILE_TRANSFER_PROTOCOL with the target and 251 payload bytes",
+    messageCarriesThePacket
+  )
   it("names the errors of a Nack", nackErrors)
 })
 
@@ -594,13 +626,22 @@ describe("the FTP client", () => {
   it("asks for the same explicit size in every read", everyReadAsksForTheSameSize)
   it("asks again after a timeout with the same sequence number", asksAgainWithTheSameSequenceNumber)
   it("times out when nothing answers, after the tries", timesOut)
-  it("recovers from a vehicle with no session free by resetting and asking again", recoversFromNoSessions)
+  it(
+    "recovers from a vehicle with no session free by resetting and asking again",
+    recoversFromNoSessions
+  )
   it("says what the vehicle refuses: no such file, an errno", reportsWhatTheVehicleRefuses)
   it("ignores a reply from another component", ignoresRepliesNotForIt)
   it("refuses a reply for another offset than the one asked", refusesAReplyAtTheWrongOffset)
-  it("uses the right reply when wrong ones (another sequence number, another request, too big) come first", usesTheRightReplyAmongWrongOnes)
+  it(
+    "uses the right reply when wrong ones (another sequence number, another request, too big) come first",
+    usesTheRightReplyAmongWrongOnes
+  )
   it("times out, and does not panic, when only wrong replies come", timesOutOnWrongRepliesOnly)
-  it("refuses an Ack that has no size when opening, and an empty Ack for a read that is not at the end", refusesAcksThatCarryNothing)
+  it(
+    "refuses an Ack that has no size when opening, and an empty Ack for a read that is not at the end",
+    refusesAcksThatCarryNothing
+  )
   it("brings read size, session, retries and timeout into range", bringsOptionsIntoRange)
   it("fails with FTP_ABORTED when cancelled, and still sends the terminate", abortsAndTerminates)
   it("does not even ask when it is cancelled already", abortsBeforeAsking)

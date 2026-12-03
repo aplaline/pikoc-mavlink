@@ -1,7 +1,15 @@
 // The scripted roll rate of the simulated autopilot (simrate.pi): the desired rate is a square wave, and the actual rate is the response of a
 // second-order system to each step, with the overshoot and the rise time that the file says, because a ground station measures them.
 import { describe, it, expect } from "std/test"
-import { DAMPING, NATURAL_RAD_S, OVERSHOOT, RATE_STEP, STEP_PERIOD_MS, actualRate, desiredRate } from "./simrate"
+import {
+  DAMPING,
+  NATURAL_RAD_S,
+  OVERSHOOT,
+  RATE_STEP,
+  STEP_PERIOD_MS,
+  actualRate,
+  desiredRate
+} from "./simrate"
 
 function near(a: f64, b: f64, tolerance: f64): bool {
   return Math.abs(a - b) <= tolerance
@@ -61,7 +69,10 @@ function theActualRateRisesInAboutAnEighthOfASecond(): void {
 
 describe("the scripted roll rate of the simulator", () => {
   it("is a square wave for the desired rate", theDesiredRateIsASquareWave)
-  it("starts at rest and settles on the desired rate", theActualRateStartsAtRestAndSettlesOnTheDesiredRate)
+  it(
+    "starts at rest and settles on the desired rate",
+    theActualRateStartsAtRestAndSettlesOnTheDesiredRate
+  )
   it("overshoots as the file says, up and down", theActualRateOvershootsAsTheFileSays)
   it("rises in about an eighth of a second", theActualRateRisesInAboutAnEighthOfASecond)
 })

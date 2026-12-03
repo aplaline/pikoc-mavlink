@@ -25,7 +25,14 @@ import { MavLinkConnection } from "./connection"
 import { MavLinkData } from "./data"
 import { Target } from "./operations"
 import { Heartbeat, MavAutopilot, MavType } from "./dialects/minimal"
-import { LogData, LogEntry, LogErase, LogRequestData, LogRequestEnd, LogRequestList } from "./dialects/common"
+import {
+  LogData,
+  LogEntry,
+  LogErase,
+  LogRequestData,
+  LogRequestEnd,
+  LogRequestList
+} from "./dialects/common"
 
 /// The most bytes a LOG_DATA carries.
 export const LOG_DATA_BYTES: int = 90
@@ -157,7 +164,8 @@ class Arrived {
   public take(r: Received): void {
     const m = r.message
     const h = r.packet.header
-    if (!(m instanceof LogData) || m.id as int != id || h.sysid != target.system || (target.component != 0 && h.compid != target.component)) {
+    if (!(m instanceof LogData) || m.id as int != id || h.sysid != target.system ||
+        (target.component != 0 && h.compid != target.component)) {
       return
     }
     packets += 1
@@ -211,7 +219,14 @@ class Flow {
   /// How many bytes of the log the sink holds: the log in order up to here.
   public front: int
 
-  constructor(a: Arrived, sink: LogSink, crc: Crc32, progress: (bytes: int, total: int) => void throws Error, expected: int, front: int) {
+  constructor(
+    a: Arrived,
+    sink: LogSink,
+    crc: Crc32,
+    progress: (bytes: int, total: int) => void throws Error,
+    expected: int,
+    front: int
+  ) {
     this.a = a
     this.sink = sink
     this.crc = crc
@@ -409,7 +424,14 @@ export class LogProtocolClient {
     if (expectedSize >= 0 && flow.front != expectedSize) {
       throw new LogProtocolError("LOG_SIZE", `log ${id} has ${flow.front} bytes, not the ${expectedSize} that were expected`)
     }
-    new LogProtocolDownload(flow.front, startAt, crc.crc, counts[0], a.packets, (Date.now() as int) - started)
+    new LogProtocolDownload(
+      flow.front,
+      startAt,
+      crc.crc,
+      counts[0],
+      a.packets,
+      (Date.now() as int) - started
+    )
   }
 
   /// Throws what the vehicle sent that it must not.
@@ -506,7 +528,9 @@ export class LogProtocolClient {
   /// is armed), and lists again: how many logs it still has. 0 when the erase took.
   /// `veto` is told the list of logs before anything is sent, and says whether NOT to erase (true): then nothing is sent and the
   /// call fails with `LOG_VETOED`, so that a caller can refuse while a log on the list is not safe somewhere else.
-  public async erase(veto: (logs: LogInfo[]) => bool throws Error = (_logs: LogInfo[]) => false): Promise<int> throws LogProtocolError {
+  public async erase(
+    veto: (logs: LogInfo[]) => bool throws Error = (_logs: LogInfo[]) => false
+  ): Promise<int> throws LogProtocolError {
     const logs = await list()
     let refused = false
     try {
@@ -548,7 +572,8 @@ class Listing {
   public take(r: Received, target: Target): void {
     const m = r.message
     const h = r.packet.header
-    if (!(m instanceof LogEntry) || h.sysid != target.system || (target.component != 0 && h.compid != target.component)) {
+    if (!(m instanceof LogEntry) || h.sysid != target.system ||
+        (target.component != 0 && h.compid != target.component)) {
       return
     }
     count = m.numLogs as int

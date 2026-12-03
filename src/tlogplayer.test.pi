@@ -24,7 +24,7 @@ const T0: int = 1794500000000000
 const MS: int = 1000
 
 function temp(name: string): string {
-  join(tmpDir(), `pico-mavlink-${name}-${Date.now()}-${(Math.random() * 1000000.0) as int}.tlog`)
+  join(tmpDir(), `pikoc-mavlink-${name}-${Date.now()}-${(Math.random() * 1000000.0) as int}.tlog`)
 }
 
 function heartbeat(): Heartbeat {
@@ -106,7 +106,8 @@ async function cutAnywhere(): Promise<void> throws Error {
     }
     const got = await rest(file)
     const atBoundary = expected > 0 && ends[expected - 1] == cut
-    good = good && got.length == expected && file.report.cutEnd == !atBoundary && file.report.bytesSkipped == 0
+    good = good && got.length == expected && file.report.cutEnd == !atBoundary &&
+      file.report.bytesSkipped == 0
     if (expected > 0) {
       const last = got[got.length - 1]
       const from = ends[expected - 1] - last.frame.length
@@ -169,7 +170,10 @@ async function seekAndDuration(): Promise<void> throws Error {
 async function positionsGoOn(): Promise<void> throws Error {
   // Jitter (a step back of 5 ms) is no time; a step back of a minute and a jump of an hour start segments that follow at once.
   const path = temp("segments")
-  const file = await fileAt(path, [0, 100 * MS, 95 * MS, 150 * MS, -60000 * MS, -59900 * MS, 3600000 * MS, 3600050 * MS])
+  const file = await fileAt(
+    path,
+    [0, 100 * MS, 95 * MS, 150 * MS, -60000 * MS, -59900 * MS, 3600000 * MS, 3600050 * MS]
+  )
   const all = await rest(file)
   await file.close()
   await remove(path)
@@ -340,7 +344,10 @@ async function replaySimulator(): Promise<void> throws Error {
 describe("TlogFile", () => {
   it("round-trips MAVProxy's capture byte for byte through TlogRecorder", roundTrip)
   it("reads a file cut mid-record up to the last whole record", cutAnywhere)
-  it("ends at a wrong length at the end, skips only the record with one in the middle", corruptLength)
+  it(
+    "ends at a wrong length at the end, skips only the record with one in the middle",
+    corruptLength
+  )
   it("seeks by position and knows its duration", seekAndDuration)
   it("has a playback time line that never goes back", positionsGoOn)
 })

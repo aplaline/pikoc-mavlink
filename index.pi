@@ -1,6 +1,6 @@
-// pico-mavlink: MAVLink 1 and 2 for Pico, modelled on node-mavlink and mavlink-mappings.
+// pikoc-mavlink: MAVLink 1 and 2 for Pikoc, modelled on node-mavlink and mavlink-mappings.
 //
-//   import { MavLinkConnection, UdpStream, Heartbeat, MavType } from "padcom/pico-mavlink"
+//   import { MavLinkConnection, UdpStream, Heartbeat, MavType } from "padcom/pikoc-mavlink"
 //
 //   const conn = new MavLinkConnection(new UdpStream(await bind(14550)))
 //   for await (const r of conn.messages()) {
@@ -22,7 +22,12 @@ export {
   MavLinkProtocolV2,
   protocolOf,
 } from "./src/protocol"
-export { MavLinkPacketSplitter, MavLinkTLogPacketSplitter, RawPacket, SplitterOptions } from "./src/splitter"
+export {
+  MavLinkPacketSplitter,
+  MavLinkTLogPacketSplitter,
+  RawPacket,
+  SplitterOptions
+} from "./src/splitter"
 export {
   TLOG_JITTER_US,
   TLOG_MAX_FRAME,
@@ -48,7 +53,13 @@ export {
 } from "./src/tlogrecorder"
 export { TlogEntry, TlogFile, TlogPlayer, TlogPlayerOptions, openTlog } from "./src/tlogplayer"
 export { ByteStream, FileStream, MemoryStream, TcpStream, UdpStream } from "./src/stream"
-export { ConnectionOptions, MavLinkConnection, Received, defaultRegistry, packets } from "./src/connection"
+export {
+  ConnectionOptions,
+  MavLinkConnection,
+  Received,
+  defaultRegistry,
+  packets
+} from "./src/connection"
 export {
   RADIO_ID,
   RADIO_STATUS_ID,
@@ -138,7 +149,13 @@ export {
   decodeParamPack,
   encodeParamPack,
 } from "./src/parampack"
-export { AccelCalKind, AccelCalResult, AccelPosition, Calibration, wholeNumber } from "./src/accelcal"
+export {
+  AccelCalKind,
+  AccelCalResult,
+  AccelPosition,
+  Calibration,
+  wholeNumber
+} from "./src/accelcal"
 export {
   CompassCalibration,
   CompassEvent,
@@ -153,7 +170,14 @@ export {
   sectionLit,
   sectionsLit,
 } from "./src/compasscal"
-export { MAX_PULSE, MIN_PULSE, RcExtremes, RcMonitor, RcReading, rcReadingOf } from "./src/rcchannels"
+export {
+  MAX_PULSE,
+  MIN_PULSE,
+  RcExtremes,
+  RcMonitor,
+  RcReading,
+  rcReadingOf
+} from "./src/rcchannels"
 export { SERVO_OUTPUTS, ServoMonitor, ServoReading, servoReadingOf } from "./src/servooutputs"
 export {
   DEFAULT_RATE_HZ,
@@ -232,7 +256,13 @@ export {
   Vehicle,
   VehicleDiscovery,
 } from "./src/operations"
-export { StatusMessage, StatusTextAssembler, StatusTextReader, splitStatusText, statusTextFields } from "./src/statustext"
+export {
+  StatusMessage,
+  StatusTextAssembler,
+  StatusTextReader,
+  splitStatusText,
+  statusTextFields
+} from "./src/statustext"
 export { LinkInfo, MavLinkRouter, RouterOptions } from "./src/router"
 export { HeldRate, RateLease, RateResult, RatesOptions, TelemetryRates } from "./src/rates"
 export {
@@ -245,5 +275,13 @@ export {
 } from "./src/serialcontrol"
 export { SimParam, SimulatedAutopilot, defaultSimParams } from "./src/simulator"
 export { SIM_SHELL_PROMPT, SimSerial } from "./src/simserial"
-export { DAMPING, NATURAL_RAD_S, OVERSHOOT, RATE_STEP, STEP_PERIOD_MS, actualRate, desiredRate } from "./src/simrate"
+export {
+  DAMPING,
+  NATURAL_RAD_S,
+  OVERSHOOT,
+  RATE_STEP,
+  STEP_PERIOD_MS,
+  actualRate,
+  desiredRate
+} from "./src/simrate"
 export * from "./src/dialects/all"

@@ -83,7 +83,10 @@ describe("RC_CHANNELS", () => {
 
   it("comes from the vehicle and is kept as the latest", keepsTheLatestReading)
 
-  it("does not come from a simulator that is not asked to send it", hearsNothingUnlessSimulatorSends)
+  it(
+    "does not come from a simulator that is not asked to send it",
+    hearsNothingUnlessSimulatorSends
+  )
 })
 
 describe("the extremes of the channels", () => {

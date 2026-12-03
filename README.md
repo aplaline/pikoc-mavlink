@@ -1,6 +1,6 @@
-# pico-mavlink
+# pikoc-mavlink
 
-Native MAVLink 1 and 2 for [Pico](https://github.com/padcom/pico-lang), modelled on
+Native MAVLink 1 and 2 for [Pikoc](https://github.com/aplaline/pikoc), modelled on
 [node-mavlink](https://github.com/ArduPilot/node-mavlink) and
 [mavlink-mappings](https://github.com/ArduPilot/node-mavlink-mappings).
 
@@ -9,7 +9,7 @@ Status: **in development (MV1).**
   dialects (checked against mavlink-mappings), and a framing spike that splits node-mavlink's
   3412-packet capture exactly as node-mavlink does.
 - **Done:** the splitter (bounded buffer, tlog), the parser, MAVLink 1 and 2 protocols,
-  and signing. 296 interop cases, one per message, check that Pico MAVLink frames byte for byte
+  and signing. 296 interop cases, one per message, check that Pikoc MAVLink frames byte for byte
   as node-mavlink 2.3.0 does (v2, signed v2, v1), and decodes node-mavlink's frames to the same
   values.
 - **Done:** `packets(stream)`, `MavLinkConnection` (send, sendSigned, decoded `messages()`), and
@@ -163,9 +163,9 @@ Status: **in development (MV1).**
   and gives the port back to MAVLink; SITL has no MAVLink shell (it answers nothing for `DEV_SHELL`).
 - **Next:** ArduPilot SITL over UDP/TCP (MV2).
 
-```pico
+```pikoc
 import { bind } from "std/net"
-import { Heartbeat, MavLinkConnection, MavType, UdpStream } from "padcom/pico-mavlink"
+import { Heartbeat, MavLinkConnection, MavType, UdpStream } from "padcom/pikoc-mavlink"
 
 const conn = new MavLinkConnection(new UdpStream(await bind(14550)))   // SITL's UDP out
 for await (const r of conn.messages()) {
@@ -179,8 +179,8 @@ for await (const r of conn.messages()) {
 Parameters, with their types kept (C-cast for ArduPilot, bytewise for PX4: ask the autopilot with
 `AutopilotVersionRead` and `encodingOf`):
 
-```pico
-import { MavParamType, ParamEncoding, ParamList, ParamWrite, TypedParamValue, showParam } from "padcom/pico-mavlink"
+```pikoc
+import { MavParamType, ParamEncoding, ParamList, ParamWrite, TypedParamValue, showParam } from "padcom/pikoc-mavlink"
 
 conn.run()   // hands every message to the operations
 const target = { system: 1, component: 1 }
@@ -194,7 +194,7 @@ println(if (r.verified) "written" else `the vehicle reports ${showParam(r.param.
 Status texts longer than the 50 bytes a STATUSTEXT carries arrive as chunks. `StatusTextReader` hands them
 over whole:
 
-```pico
+```pikoc
 conn.run()
 const texts = new StatusTextReader(conn, 1000)   // gives up on a message 1 s after its last chunk
 texts.onMessage((m: StatusMessage) => println(`${m.severity} ${m.text}${if (m.truncated) " [truncated]" else ""}`))
@@ -204,7 +204,7 @@ A message that lost a chunk is delivered with the text before the gap (`truncate
 
 Several vehicles, or several links to one (a radio and a cable), under one connection:
 
-```pico
+```pikoc
 const router = new MavLinkRouter({ forward: false })   // forward: true passes traffic between the links
 router.addLink(new TcpStream(await connect(5760)))      // link 0
 router.addLink(new UdpStream(await bind(14551)))        // link 1
@@ -227,7 +227,7 @@ byte for byte. Put a `SigningPolicy` on the connection to refuse what is not sig
 Telemetry rates. ArduPilot sends almost nothing on a new link until it is asked, so ask, and let the manager keep
 asking after the vehicle restarts:
 
-```pico
+```pikoc
 conn.run()
 const rates = new TelemetryRates(conn, { system: 1, component: 1 })
 await rates.set(30, 10.0)   // ATTITUDE, 10 Hz
@@ -253,7 +253,7 @@ restarted. `SimulatedAutopilot` honours intervals too, but its timers do not go 
 
 Signing, as the sender and as the receiver:
 
-```pico
+```pikoc
 const key = MavLinkPacketSignature.key("passphrase")
 await conn.sendSigned(new Heartbeat(), key)
 const strict = new MavLinkConnection(stream, { signing: new SigningPolicy(key, UnsignedPolicy.Reject) })

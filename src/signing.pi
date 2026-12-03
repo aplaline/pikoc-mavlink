@@ -9,8 +9,14 @@
 // The key is a `SigningKey`: its string and debug forms are redacted, and nothing in this library puts its
 // bytes in a message, an error or a log.
 import { digest, randomBytes } from "std/crypto"
-import { MavLinkError, MavLinkPacket, MavLinkPacketSignature, MavLinkProtocolV2, SIGNATURE_LENGTH } from "./protocol"
-import { readUint } from "./bytes"
+import {
+  MavLinkError,
+  MavLinkPacket,
+  MavLinkPacketSignature,
+  MavLinkProtocolV2,
+  SIGNATURE_LENGTH
+} from "./protocol"
+import { copyInto, readUint } from "./bytes"
 
 /// The length of a signing key (bytes).
 export const SIGNING_KEY_LENGTH: int = 32
@@ -131,7 +137,8 @@ export function signingTimestamp(ms: int): int {
 /// Whether `frame` (a whole MAVLink frame) is a SETUP_SIGNING, which carries a key: such frames are never
 /// recorded.
 export function carriesKey(frame: Uint8Array): bool {
-  return frame.length >= MavLinkProtocolV2.PAYLOAD_OFFSET && frame[0] == MavLinkProtocolV2.START_BYTE
+  return frame.length >= MavLinkProtocolV2.PAYLOAD_OFFSET &&
+    frame[0] == MavLinkProtocolV2.START_BYTE
     && readUint(frame, 7, 3) == SETUP_SIGNING_ID
 }
 
@@ -154,7 +161,11 @@ export class SigningPolicy {
   public rejectedSignature: int = 0
   public rejectedReplay: int = 0
 
-  constructor(key: SigningKey, unsigned: UnsignedPolicy = UnsignedPolicy.Reject, options: SigningOptions = {}) {
+  constructor(
+    key: SigningKey,
+    unsigned: UnsignedPolicy = UnsignedPolicy.Reject,
+    options: SigningOptions = {}
+  ) {
     this.key = key
     this.secret = key.reveal()
     this.unsigned = unsigned
@@ -191,7 +202,7 @@ export class SigningPolicy {
   /// next timestamp.
   public sign(frame: Uint8Array): Uint8Array {
     const signed = new Uint8Array(frame.length + SIGNATURE_LENGTH)
-    signed.setAll(frame, 0)
+    copyInto(signed, frame, 0)
     const s = new MavLinkPacketSignature(signed)
     s.setLinkId(linkId)
     s.setTimestamp(nextTimestamp())

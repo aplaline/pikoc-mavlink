@@ -389,7 +389,10 @@ export class TelemetryRates {
       busy = true
       return
     }
-    await new Promise<bool, Error>((resolve: (value: bool) => void, _reject: (error: Error) => void) => {
+    await new Promise<bool, Error>((
+      resolve: (value: bool) => void,
+      _reject: (error: Error) => void
+    ) => {
       waiters.push(resolve)
     })
   }
@@ -439,7 +442,12 @@ export class TelemetryRates {
     }
     if (result == MavResult.ACCEPTED) {
       remember(messageId, "interval")
-      const accepted: RateResult = { messageId: messageId, method: "interval", ok: true, result: result }
+      const accepted: RateResult = {
+        messageId: messageId,
+        method: "interval",
+        ok: true,
+        result: result
+      }
       return accepted
     }
     const stream = streamOf(messageId)
@@ -483,7 +491,8 @@ export class TelemetryRates {
 
   /// Whether a message is from the vehicle this manager looks after.
   fromTarget(r: Received): bool {
-    return r.packet.header.sysid == target.system && (target.component == 0 || r.packet.header.compid == target.component)
+    return r.packet.header.sysid == target.system &&
+      (target.component == 0 || r.packet.header.compid == target.component)
   }
 
   /// The vehicle's time since boot in a message that has it, or -1.

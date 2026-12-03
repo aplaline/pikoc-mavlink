@@ -177,7 +177,8 @@ export class SimMissions {
       }
     } else if (m instanceof MissionItemInt) {
       if (mine(m.targetSystem as int, m.targetComponent as int) && !deaf) {
-        if (m.missionType as int == MavMissionType.MISSION && (m.current as int == 2 || m.current as int == 3)) {
+        if (m.missionType as int == MavMissionType.MISSION &&
+            (m.current as int == 2 || m.current as int == 3)) {
           flagged(m, sender, component)
         } else {
           item(m, sender, component)
@@ -324,7 +325,12 @@ export class SimMissions {
   flagged(m: MissionItemInt, sender: int, component: int): void {
     if (m.current as int == 2) {
       guidedItems += 1
-      ack(if (guided) MavMissionResult.ACCEPTED else MavMissionResult.ERROR, MavMissionType.MISSION, sender, component)
+      ack(
+        if (guided) MavMissionResult.ACCEPTED else MavMissionResult.ERROR,
+        MavMissionType.MISSION,
+        sender,
+        component
+      )
       return
     }
     altitudeItems += 1
@@ -406,7 +412,8 @@ export class SimMissions {
     out.seq = seq as u16
     out.frame = it.frame as u8
     out.command = it.command as u16
-    out.current = if (type == MavMissionType.MISSION && seq == current && (running || current > 0)) 1 else 0
+    out.current = if (type == MavMissionType.MISSION && seq == current && (running ||
+        current > 0)) 1 else 0
     out.autocontinue = it.autocontinue as u8
     out.param1 = it.param1
     out.param2 = it.param2

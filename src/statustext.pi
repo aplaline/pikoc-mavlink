@@ -93,7 +93,14 @@ class Pending {
       at += part.length
     }
     // UTF-8 may be cut between two chunks, so it is decoded only now.
-    const m: StatusMessage = { system: system, component: component, severity: severity, text: readChars(joined, 0, size), truncated: truncated, chunks: chunks.length }
+    const m: StatusMessage = {
+      system: system,
+      component: component,
+      severity: severity,
+      text: readChars(joined, 0, size),
+      truncated: truncated,
+      chunks: chunks.length
+    }
     return m
   }
 }
@@ -117,7 +124,15 @@ export class StatusTextAssembler {
   /// pushes out.
   ///
   /// `text` is the chunk's 50-byte text field, as it came off the wire (zeros past a shorter payload).
-  public push(system: int, component: int, severity: int, id: int, chunkSeq: int, text: Uint8Array, now: int): StatusMessage[] {
+  public push(
+    system: int,
+    component: int,
+    severity: int,
+    id: int,
+    chunkSeq: int,
+    text: Uint8Array,
+    now: int
+  ): StatusMessage[] {
     const out: StatusMessage[] = []
     const part = chunkText(text)
     if (id == 0) {
@@ -303,7 +318,17 @@ export class StatusTextReader {
       for (let i = 0; i < 50; i++) {
         text.set(i, byteAt(r.packet.payload, 1 + i))
       }
-      hand(assembler.push(r.packet.header.sysid, r.packet.header.compid, m.severity as int, m.id as int, m.chunkSeq as int, text, Date.now() as int))
+      hand(
+        assembler.push(
+          r.packet.header.sysid,
+          r.packet.header.compid,
+          m.severity as int,
+          m.id as int,
+          m.chunkSeq as int,
+          text,
+          Date.now() as int
+        )
+      )
     }
   }
 

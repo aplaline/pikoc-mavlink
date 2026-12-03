@@ -46,7 +46,8 @@ export class ServoMonitor {
   }
 
   heard(r: Received): void {
-    if (r.packet.header.sysid != target.system || (target.component != 0 && r.packet.header.compid != target.component)) {
+    if (r.packet.header.sysid != target.system ||
+        (target.component != 0 && r.packet.header.compid != target.component)) {
       return
     }
     const m = r.message

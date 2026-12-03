@@ -6,7 +6,17 @@ import { MemoryStream } from "./stream"
 import { MavLinkProtocolV2 } from "./protocol"
 import { Target, AutopilotVersionRead } from "./operations"
 import { SimParam, SimulatedAutopilot, defaultSimParams } from "./simulator"
-import { FTP_MAX_DATA, FtpClient, FtpError, FtpNack, FtpOpcode, FtpOptions, FtpPacket, ftpMessage, ftpPacketOf } from "./ftp"
+import {
+  FTP_MAX_DATA,
+  FtpClient,
+  FtpError,
+  FtpNack,
+  FtpOpcode,
+  FtpOptions,
+  FtpPacket,
+  ftpMessage,
+  ftpPacketOf
+} from "./ftp"
 import { PackedParam, ParamPackError, decodeParamPack } from "./parampack"
 import { FileTransferProtocol, MavParamType } from "./dialects/common"
 import { MavProtocolCapability } from "./dialects/standard"
@@ -80,12 +90,20 @@ function many(count: int): SimParam[] {
 
 async function advertisesTheCapability(): Promise<void> throws Error {
   const on = rig()
-  const withFtp = await new AutopilotVersionRead(on.gcs, VEHICLE, { timeoutMs: 100, retries: 1 }).run()
+  const withFtp = await new AutopilotVersionRead(
+    on.gcs,
+    VEHICLE,
+    { timeoutMs: 100, retries: 1 }
+  ).run()
   on.gcs.close()
   expect(((withFtp!.capabilities as int) & MavProtocolCapability.FTP) != 0).toBe(true)
   const off = rig()
   off.sim.ftp = false
-  const without = await new AutopilotVersionRead(off.gcs, VEHICLE, { timeoutMs: 100, retries: 1 }).run()
+  const without = await new AutopilotVersionRead(
+    off.gcs,
+    VEHICLE,
+    { timeoutMs: 100, retries: 1 }
+  ).run()
   off.gcs.close()
   expect(((without!.capabilities as int) & MavProtocolCapability.FTP) == 0).toBe(true)
 }
@@ -117,7 +135,11 @@ async function sizeIsAnEstimate(): Promise<void> throws Error {
 
 async function servesSlicesAndDefaults(): Promise<void> throws Error {
   const params = defaultSimParams()
-  params[3] = { id: params[3].id, value: params[3].value, firmwareDefault: TypedParamValue.Int(1, MavParamType.INT8) }
+  params[3] = {
+    id: params[3].id,
+    value: params[3].value,
+    firmwareDefault: TypedParamValue.Int(1, MavParamType.INT8)
+  }
   const r = rig(params)
   const slice = decodeParamPack(await readAll(new FtpClient(r.gcs, VEHICLE, FAST), `${PATH}?start=2&count=3`))
   expect(slice.total).toBe(12)
@@ -132,7 +154,10 @@ async function servesSlicesAndDefaults(): Promise<void> throws Error {
 
 async function servesAThousandParameters(): Promise<void> throws Error {
   const r = rig(many(1400))
-  const file = await readAll(new FtpClient(r.gcs, VEHICLE, { timeoutMs: 500, retries: 1, session: 7 }), PATH)
+  const file = await readAll(
+    new FtpClient(r.gcs, VEHICLE, { timeoutMs: 500, retries: 1, session: 7 }),
+    PATH
+  )
   r.gcs.close()
   const pack = decodeParamPack(file)
   expect(pack.params.length).toBe(1400)
@@ -142,12 +167,20 @@ async function servesAThousandParameters(): Promise<void> throws Error {
 
 async function refusesAChangedReadSize(): Promise<void> throws Error {
   const r = rig()
-  const first = new FtpClient(r.gcs, VEHICLE, { timeoutMs: 150, retries: 1, session: 9, readSize: 100 })
+  const first = new FtpClient(
+    r.gcs,
+    VEHICLE,
+    { timeoutMs: 150, retries: 1, session: 9, readSize: 100 }
+  )
   await first.reset()
   await first.open(PATH)
   await first.read(0)
   // The same open file (the same session) read with another size: EINVAL, as ArduPilot answers.
-  const second = new FtpClient(r.gcs, VEHICLE, { timeoutMs: 150, retries: 1, session: 9, readSize: 239 })
+  const second = new FtpClient(
+    r.gcs,
+    VEHICLE,
+    { timeoutMs: 150, retries: 1, session: 9, readSize: 239 }
+  )
   try {
     await second.read(0)
     expect("read").toBe("refused")
@@ -179,7 +212,15 @@ async function refusesAnUnknownSessionAndFile(): Promise<void> throws Error {
 
 /// One request, sent as is, and the reply to it: what the client would hide.
 /// Every call has a sequence number of its own, unless `seq` says which (to repeat a request).
-async function ask(r: Rig, opcode: int, session: int, offset: int, size: int, data: Uint8Array = new Uint8Array(0), seq: int = -1): Promise<FtpPacket?> throws Error {
+async function ask(
+  r: Rig,
+  opcode: int,
+  session: int,
+  offset: int,
+  size: int,
+  data: Uint8Array = new Uint8Array(0),
+  seq: int = -1
+): Promise<FtpPacket?> throws Error {
   const request = new FtpPacket()
   if (seq < 0) {
     r.seq += 1
@@ -249,7 +290,15 @@ async function repeatedRequestGetsTheSameReply(): Promise<void> throws Error {
   const name = new TextEncoder().encode(PATH)
   // The open's Ack is lost; the same request asked again (the same sequence number) is answered with the Ack again, not Fail.
   r.sim.ftpLoss = 100
-  expect(errorOf(await ask(r, FtpOpcode.OPEN_FILE_RO, 3, 0, name.length, name, 90))).toBe("no reply")
+  expect(errorOf(await ask(
+    r,
+    FtpOpcode.OPEN_FILE_RO,
+    3,
+    0,
+    name.length,
+    name,
+    90
+  ))).toBe("no reply")
   r.sim.ftpLoss = 0
   expect(errorOf(await ask(r, FtpOpcode.OPEN_FILE_RO, 3, 0, name.length, name, 90))).toBe("ack")
   expect(r.sim.openFtpSessions()).toBe(1)
@@ -388,7 +437,13 @@ async function corruptAndIncompleteModes(): Promise<void> throws Error {
 }
 
 /// What a burst request brings back, until its end or `waitMs` of silence.
-async function burst(r: Rig, session: int, offset: int, size: int, waitMs: int): Promise<FtpPacket[]> throws Error {
+async function burst(
+  r: Rig,
+  session: int,
+  offset: int,
+  size: int,
+  waitMs: int
+): Promise<FtpPacket[]> throws Error {
   const got: FtpPacket[] = []
   const id = r.gcs.on((m: Received) => {
     const msg = m.message
@@ -485,23 +540,53 @@ async function lossDropsPackets(): Promise<void> throws Error {
 
 describe("the simulated autopilot's MAVLink FTP", () => {
   it("sets the FTP capability bit only when it has FTP", advertisesTheCapability)
-  it("serves the packed parameter file: every parameter, in order, with its type and value", servesTheParameterFile)
+  it(
+    "serves the packed parameter file: every parameter, in order, with its type and value",
+    servesTheParameterFile
+  )
   it("answers an open with an estimate of the size (12 bytes a parameter)", sizeIsAnEstimate)
-  it("serves a slice (?start&count) and the firmware defaults (?withdefaults=1)", servesSlicesAndDefaults)
+  it(
+    "serves a slice (?start&count) and the firmware defaults (?withdefaults=1)",
+    servesSlicesAndDefaults
+  )
   it("serves fourteen hundred parameters", servesAThousandParameters)
-  it("answers EINVAL to a read size other than the one the file was first read with", refusesAChangedReadSize)
-  it("refuses a read on a session that is not open and a file that is not there", refusesAnUnknownSessionAndFile)
+  it(
+    "answers EINVAL to a read size other than the one the file was first read with",
+    refusesAChangedReadSize
+  )
+  it(
+    "refuses a read on a session that is not open and a file that is not there",
+    refusesAnUnknownSessionAndFile
+  )
   it("has five sessions; a sixth is refused, and the client's reset makes room", hasFiveSessions)
   it("ends a session on terminate, and answers an Ack for one that is not open", terminatesSessions)
-  it("answers as the vehicle does: Ack for a terminate of nothing, FileNotFound for reads of nothing, Fail for a second open", answersAsTheVehicleDoes)
-  it("answers an open whose reply was lost, asked again with the same sequence number, with the same Ack (not Fail)", repeatedRequestGetsTheSameReply)
-  it("starts a new burst for a repeated burst request, and never answers one from the cache", repeatedBurstStartsANewBurst)
-  it("answers a read of 0 bytes with EndOfFile and does not fix the read size with it", readOfNothingIsTheEnd)
+  it(
+    "answers as the vehicle does: Ack for a terminate of nothing, FileNotFound for reads of nothing, Fail for a second open",
+    answersAsTheVehicleDoes
+  )
+  it(
+    "answers an open whose reply was lost, asked again with the same sequence number, with the same Ack (not Fail)",
+    repeatedRequestGetsTheSameReply
+  )
+  it(
+    "starts a new burst for a repeated burst request, and never answers one from the cache",
+    repeatedBurstStartsANewBurst
+  )
+  it(
+    "answers a read of 0 bytes with EndOfFile and does not fix the read size with it",
+    readOfNothingIsTheEnd
+  )
   it("addresses every reply to the one who asked", answersTheOneWhoAsked)
   it("fails every open with ENOENT in the unsupported mode", unsupportedMode)
   it("never answers in the silent mode, and not at all without FTP", silentAndOffModes)
-  it("serves a file with a wrong magic (corrupt) and one that says there are more parameters (incomplete)", corruptAndIncompleteModes)
-  it("bursts the file in order, the last packet a Nack EndOfFile with burst_complete", burstsTheWholeFile)
+  it(
+    "serves a file with a wrong magic (corrupt) and one that says there are more parameters (incomplete)",
+    corruptAndIncompleteModes
+  )
+  it(
+    "bursts the file in order, the last packet a Nack EndOfFile with burst_complete",
+    burstsTheWholeFile
+  )
   it("stops a stalled burst early, with no end", stalledBurstStopsEarly)
   it("drops about the share of packets it is told to, the same on every run", lossDropsPackets)
 })

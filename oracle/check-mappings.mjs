@@ -1,4 +1,4 @@
-// The generator's oracle: every message in the generated Pico dialects must have the id, name,
+// The generator's oracle: every message in the generated Pikoc dialects must have the id, name,
 // CRC-extra, payload length and field layout that mavlink-mappings (1.0.22-20260311) ships.
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -8,13 +8,13 @@ import * as mappings from 'mavlink-mappings'
 const here = dirname(fileURLToPath(import.meta.url))
 const MODULES = ['minimal', 'standard', 'common', 'ardupilotmega']
 
-/** The generated MessageInfo declarations of a Pico dialect. */
+/** The generated MessageInfo declarations of a Pikoc dialect. */
 function generated(module) {
   const text = readFileSync(join(here, '../src/dialects', `${module}.pi`), 'utf8')
   const out = []
   const info = /new MessageInfo\((\d+), "([^"]+)", (\d+), (\d+), (\d+), \[\n([\s\S]*?)\n  \]/g
   for (const m of text.matchAll(info)) {
-    const fields = [...m[6].matchAll(/new MavLinkPacketField\("([^"]*)", "([^"]*)", (\d+), (true|false), (\d+), "([^"]*)", "([^"]*)"(?:, (\d+))?\)/g)]
+    const fields = [...m[6].matchAll(/new MavLinkPacketField\(\s*"([^"]*)",\s*"([^"]*)",\s*(\d+),\s*(true|false),\s*(\d+),\s*"([^"]*)",\s*"([^"]*)"(?:,\s*(\d+))?\s*\)/g)]
       .map(f => ({ source: f[1], name: f[2], offset: +f[3], extension: f[4] === 'true', size: +f[5], type: f[6], units: f[7], length: +(f[8] ?? 0) }))
     out.push({ id: +m[1], name: m[2], payloadLength: +m[3], base: +m[4], magic: +m[5], fields })
   }

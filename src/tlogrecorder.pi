@@ -58,8 +58,19 @@ export const TLOG_FLUSH_MS: int = 1000
 export const TLOG_FLUSH_BYTES: int = 16384
 
 /// Opens (creates, or empties) the file at `path` and records into it; `append` adds to a file that is there instead.
-export async function createTlog(path: string, options: TlogRecorderOptions = {}, append: bool = false): Promise<TlogRecorder> throws Error {
-  const file = await open(path, read: false, write: true, create: true, truncate: !append, append: append)
+export async function createTlog(
+  path: string,
+  options: TlogRecorderOptions = {},
+  append: bool = false
+): Promise<TlogRecorder> throws Error {
+  const file = await open(
+    path,
+    read: false,
+    write: true,
+    create: true,
+    truncate: !append,
+    append: append
+  )
   return new TlogRecorder(new TlogFileSink(file), options)
 }
 

@@ -3,12 +3,20 @@
 // (the CI firmware, Copter-4.7.2, `-w --model quad --speedup 1 --defaults copter.parm`). It is the whole file as MAVProxy left it
 // (105916 bytes; it was ended with SIGKILL and happened to end at a record boundary), made in a temporary directory of the test (it holds
 // no path, host name or user name, which the last test checks), with
-//   env SITL_BINARY=<arducopter> MAVPROXY=<mavproxy.py> TLOG_KEEP=src/fixtures/mavproxy.tlog pico test src/sitl.test.pi -t "another program"
+//   env SITL_BINARY=<arducopter> MAVPROXY=<mavproxy.py> TLOG_KEEP=src/fixtures/mavproxy.tlog pikoc test src/sitl.test.pi -t "another program"
 // (`keepIfAsked` in sitl.test.pi; it cuts at a record boundary if the file is longer than 140000 bytes). The numbers below are what
 // the reader found in it the day it was made; they are exact because the file is. Run from the repository root.
 import { describe, it, expect } from "std/test"
 import { readBytes } from "std/fs"
-import { Attitude, GpsGlobalOrigin, GpsRawInt, HomePosition, StatusText, TerrainReport, TerrainRequest } from "./dialects/common"
+import {
+  Attitude,
+  GpsGlobalOrigin,
+  GpsRawInt,
+  HomePosition,
+  StatusText,
+  TerrainReport,
+  TerrainRequest
+} from "./dialects/common"
 import { Ahrs2, SimState } from "./dialects/ardupilotmega"
 import { GlobalPositionInt } from "./dialects/standard"
 import { Heartbeat, MavAutopilot, MavType } from "./dialects/minimal"
@@ -152,7 +160,8 @@ const TEXTS: string[] = [
 /// Whether a position (degrees) is "no position" (0, 0: the receiver has no fix yet) or within a degree of SITL's default home
 /// (-35.36, 149.16, near Canberra): a position anywhere else would be where somebody really was.
 function isSitlHomeOrNone(lat: f64, lon: f64): bool {
-  return (lat == 0.0 && lon == 0.0) || (lat > -36.36 && lat < -34.36 && lon > 148.16 && lon < 150.16)
+  return (lat == 0.0 && lon == 0.0) ||
+    (lat > -36.36 && lat < -34.36 && lon > 148.16 && lon < 150.16)
 }
 
 /// The position (degrees E7: latitude, longitude) a record carries, or an empty list for a message that carries none. Every message of the
@@ -224,7 +233,13 @@ async function containsNothingThatIdentifiesAnybody(): Promise<void> throws Erro
 }
 
 describe("a recording MAVProxy wrote (fixture)", () => {
-  it("reads it whole: every record, no damage, one segment, dated, at any chunk size", readsTheRecordingMavproxyWrote)
+  it(
+    "reads it whole: every record, no damage, one segment, dated, at any chunk size",
+    readsTheRecordingMavproxyWrote
+  )
   it("decodes what the vehicle sent: its heartbeat and its attitude", decodesWhatTheVehicleSent)
-  it("holds no text and no position that could identify anybody: only the start-up lines and SITL's default home", containsNothingThatIdentifiesAnybody)
+  it(
+    "holds no text and no position that could identify anybody: only the start-up lines and SITL's default home",
+    containsNothingThatIdentifiesAnybody
+  )
 })

@@ -6,7 +6,13 @@
 import { Crc, CrcSpec } from "std/checksum"
 
 /// ArduPilot's CRC-32: no inversions.
-export const ARDUPILOT_CRC32: CrcSpec = { width: 32, poly: 0x04C11DB7, init: 0, reflected: true, xorOut: 0 }
+export const ARDUPILOT_CRC32: CrcSpec = {
+  width: 32,
+  poly: 0x04C11DB7,
+  init: 0,
+  reflected: true,
+  xorOut: 0
+}
 
 /// A running CRC-32.
 export class Crc32 {

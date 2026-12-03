@@ -77,7 +77,10 @@ describe("waiting for the vehicle to be up", () => {
 
   it("is not over for DCM (the boot), another text, or another vehicle", isNotEndedByOtherTexts)
 
-  it("is over for a vehicle that has been up for long, though it never said so (the ground station came late)", endsOnAnUptimeLongEnough)
+  it(
+    "is over for a vehicle that has been up for long, though it never said so (the ground station came late)",
+    endsOnAnUptimeLongEnough
+  )
 
   it("gives up at the end of its time, and as soon as it is aborted", givesUpOnTimeAndOnAbort)
 })

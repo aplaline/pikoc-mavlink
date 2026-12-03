@@ -1,5 +1,5 @@
 // Byte streams: what MAVLink travels over. A serial port, a TCP connection, a UDP peer, a file or
-// a test double: the library sees only `ByteStream`. They are the standard library's (pico 0.10.0),
+// a test double: the library sees only `ByteStream`. They are the standard library's (pikoc 0.10.0),
 // re-exported so existing imports keep working.
 import { PipeEnd } from "std/streams"
 

@@ -13,10 +13,37 @@ import { env, Child, Command } from "std/process"
 import { exists, mkdir, readBytes, remove, stat, writeBytes } from "std/fs"
 import { MavLinkConnection, Received } from "./connection"
 import { ByteStream, TcpStream } from "./stream"
-import { AutopilotVersionRead, CommandCall, ParamList, ParamRead, ParamWrite, Target, VehicleDiscovery } from "./operations"
+import {
+  AutopilotVersionRead,
+  CommandCall,
+  ParamList,
+  ParamRead,
+  ParamWrite,
+  Target,
+  VehicleDiscovery
+} from "./operations"
 import { Heartbeat } from "./dialects/minimal"
-import { MavCmd, MavFrame, MavMissionType, MavParamType, MavResult, MissionAck, MissionCount, MissionItemInt, MissionRequest, MissionRequestInt, RequestDataStream, StatusText } from "./dialects/common"
-import { MissionClient, MissionError, MissionEntry, firstDifference, missionResultName } from "./mission"
+import {
+  MavCmd,
+  MavFrame,
+  MavMissionType,
+  MavParamType,
+  MavResult,
+  MissionAck,
+  MissionCount,
+  MissionItemInt,
+  MissionRequest,
+  MissionRequestInt,
+  RequestDataStream,
+  StatusText
+} from "./dialects/common"
+import {
+  MissionClient,
+  MissionError,
+  MissionEntry,
+  firstDifference,
+  missionResultName
+} from "./mission"
 import { AccelCalKind, AccelPosition, Calibration } from "./accelcal"
 import { CompassCalibration, CompassProgress, CompassReport, CompassStatus } from "./compasscal"
 import { MotorTest } from "./motortest"
@@ -51,7 +78,15 @@ class Sitl {
   /// SERIAL0's TCP port; SERIAL1 is two above it.
   public readonly port: int
 
-  constructor(child: Child, dir: string, conn: MavLinkConnection, target: Target, encoding: ParamEncoding, capabilities: u64, port: int) {
+  constructor(
+    child: Child,
+    dir: string,
+    conn: MavLinkConnection,
+    target: Target,
+    encoding: ParamEncoding,
+    capabilities: u64,
+    port: int
+  ) {
     this.port = port
     this.child = child
     this.dir = dir
@@ -130,7 +165,7 @@ async function startSitl(speedup: int = 1, model: string = "quad"): Promise<Sitl
     return null
   }
   const instance = await freeInstance()
-  const dir = `/tmp/pico-mavlink-sitl-${Date.now()}-${instance}`
+  const dir = `/tmp/pikoc-mavlink-sitl-${Date.now()}-${instance}`
   await mkdir(dir, true)
   const args = ["-w", "--model", model, "--speedup", `${speedup}`, "-I", `${instance}`, "--sim-address=127.0.0.1"]
   const defaults = await defaultsFor(binary!)
@@ -178,7 +213,12 @@ async function freeInstance(): Promise<int> throws Error {
 
 /// Connects to the SITL started, waits for its heartbeat and its capabilities. The connection it makes is put in `link` as soon as
 /// it exists, so that the caller can close it when this fails.
-async function connectTo(child: Child, dir: string, port: int, link: MavLinkConnection[]): Promise<Sitl> throws Error {
+async function connectTo(
+  child: Child,
+  dir: string,
+  port: int,
+  link: MavLinkConnection[]
+): Promise<Sitl> throws Error {
   let stream: TcpStream? = null
   for (let i = 0; i < 120 && stream == null; i++) {
     try {
@@ -206,11 +246,23 @@ async function connectTo(child: Child, dir: string, port: int, link: MavLinkConn
   if (target == null) {
     throw new Error("SITL sent no heartbeat within 60 s")
   }
-  const version = await new AutopilotVersionRead(conn, target!, { timeoutMs: 1000, retries: 3 }).run()
+  const version = await new AutopilotVersionRead(
+    conn,
+    target!,
+    { timeoutMs: 1000, retries: 3 }
+  ).run()
   if (version == null) {
     throw new Error("SITL did not answer AUTOPILOT_VERSION")
   }
-  new Sitl(child, dir, conn, target!, encodingOf(version!.capabilities) ?? ParamEncoding.CCast, version!.capabilities, port)
+  new Sitl(
+    child,
+    dir,
+    conn,
+    target!,
+    encodingOf(version!.capabilities) ?? ParamEncoding.CCast,
+    version!.capabilities,
+    port
+  )
 }
 
 /// Whether an FTP value and a list value are the same parameter value: an integer above 2^24 does not travel exactly in a float,
@@ -242,7 +294,12 @@ async function ftpGivesTheListFastAndTheSame(): Promise<void> throws Error {
   const s = sitl!
   try {
     expect(hasFtpBit(s.capabilities)).toBe(true)
-    const withCaps: ParamDownloadOptions = { method: "ftp", capabilities: (s.capabilities & (0xFFFFFFFF as u64)) as int, timeoutMs: 1000, retries: 3 }
+    const withCaps: ParamDownloadOptions = {
+      method: "ftp",
+      capabilities: (s.capabilities & (0xFFFFFFFF as u64)) as int,
+      timeoutMs: 1000,
+      retries: 3
+    }
     const started = Date.now() as int
     const ftp = await new ParamDownload(s.conn, s.target, s.encoding, withCaps).run()
     const ftpMs = (Date.now() as int) - started
@@ -286,17 +343,35 @@ async function disabledFtpFallsBackToTheList(): Promise<void> throws Error {
   const s = sitl!
   try {
     // BRD_OPTIONS bit 1 (value 2) is DISABLE_FTP: the vehicle still says it has the capability, and refuses the file.
-    const current = await new ParamRead(s.conn, s.target, s.encoding, { timeoutMs: 1000, retries: 3 }).run("BRD_OPTIONS")
+    const current = await new ParamRead(
+      s.conn,
+      s.target,
+      s.encoding,
+      { timeoutMs: 1000, retries: 3 }
+    ).run("BRD_OPTIONS")
     let bits = 0
     match (current.value) {
       Int { value } => { bits = value },
       Real { value } => { bits = value as int },
     }
-    const set = await new ParamWrite(s.conn, s.target, s.encoding, { timeoutMs: 1000, retries: 3 }).run("BRD_OPTIONS", TypedParamValue.Int(bits | 2, MavParamType.INT16))
+    const set = await new ParamWrite(
+      s.conn,
+      s.target,
+      s.encoding,
+      { timeoutMs: 1000, retries: 3 }
+    ).run(
+      "BRD_OPTIONS",
+      TypedParamValue.Int(bits | 2, MavParamType.INT16)
+    )
     expect(set.verified).toBe(true)
     await delay(500)
     const caps = (s.capabilities & (0xFFFFFFFF as u64)) as int
-    const auto: ParamDownloadOptions = { method: "auto", capabilities: caps, timeoutMs: 1000, retries: 3 }
+    const auto: ParamDownloadOptions = {
+      method: "auto",
+      capabilities: caps,
+      timeoutMs: 1000,
+      retries: 3
+    }
     const got = await new ParamDownload(s.conn, s.target, s.encoding, auto).run()
     println(`ArduCopter SITL with FTP disabled: ${got.source}, fallback ${got.fallback ?? "none"}, ${got.count} parameters in ${got.elapsedMs} ms`)
     expect(got.source).toBe("list")
@@ -403,7 +478,16 @@ function readsTheRealLog(log: Uint8Array): void {
   println(`SPIKE first message: ${hexOf(log.slice(0, 89), 89)}`)
   // The definitions of some common messages, as ArduPilot wrote them: units and multipliers too.
   for (const f of d.formats) {
-    if (f != null && ["ATT", "GPS", "MODE", "RATE", "BAT", "XKF1", "PARM", "MSG"].includes(f!.name)) {
+    if (f != null && [
+      "ATT",
+      "GPS",
+      "MODE",
+      "RATE",
+      "BAT",
+      "XKF1",
+      "PARM",
+      "MSG"
+    ].includes(f!.name)) {
       const units: string[] = []
       for (const field of f!.fields) {
         units.push(`${field.name}[${d.tables.unitOf(field)}*${d.tables.multOf(field)}]`)
@@ -504,7 +588,11 @@ async function showDir(client: FtpClient, path: string): Promise<string> {
 }
 
 /// Waits until `done()`, at most `seconds` and never past `deadline` (ms since 1970); true when it came.
-async function until(done: () => bool, seconds: int, deadline: int): Promise<bool> throws AbortError {
+async function until(
+  done: () => bool,
+  seconds: int,
+  deadline: int
+): Promise<bool> throws AbortError {
   for (let i = 0; i < seconds * 4 && !done() && (Date.now() as int) < deadline; i++) {
     await delay(250)
   }
@@ -539,7 +627,9 @@ const FLIGHT_BUDGET_MS: int = 420_000
 async function writesALogWhereFtpCanSeeIt(): Promise<void> throws Error {
   const flight = env.get("SITL_FLIGHT")
   if (flight == null || flight! != "1") {
-    println("SITL flight test skipped: set SITL_FLIGHT=1 to run it (arms, takes off, lands: minutes)")
+    println(
+      "SITL flight test skipped: set SITL_FLIGHT=1 to run it (arms, takes off, lands: minutes)"
+    )
     return
   }
   const sitl = await startSitl(1)
@@ -560,7 +650,10 @@ async function writesALogWhereFtpCanSeeIt(): Promise<void> throws Error {
     let armed = false
     for (let i = 0; i < 90 && !armed && (Date.now() as int) < deadline; i++) {
       const mode = await cmd.run(MavCmd.DO_SET_MODE, [1.0, 4.0])
-      const res = if (mode == MavResult.ACCEPTED) await cmd.run(MavCmd.COMPONENT_ARM_DISARM, [1.0]) else mode
+      const res = if (mode == MavResult.ACCEPTED) await cmd.run(
+        MavCmd.COMPONENT_ARM_DISARM,
+        [1.0]
+      ) else mode
       armed = res == MavResult.ACCEPTED && await until(() => f.armed, 3, deadline)
       if (!armed) {
         await delay(1000)
@@ -615,7 +708,11 @@ async function writesALogWhereFtpCanSeeIt(): Promise<void> throws Error {
     // Cancelled part way (after about a megabyte), as the interface's Cancel does; the chase below then goes on from what the sink
     // holds, as the next download does.
     const stop = new AbortController()
-    const first = new FtpClient(s.conn, s.target, { timeoutMs: 1000, retries: 3, signal: stop.signal })
+    const first = new FtpClient(
+      s.conn,
+      s.target,
+      { timeoutMs: 1000, retries: 3, signal: stop.signal }
+    )
     try {
       await downloadFile(first, `/logs/${found}`, sink, 0, 0, -1, (bytes: int, _e: int) => {
         if (bytes > 1_000_000) {
@@ -654,7 +751,11 @@ async function writesALogWhereFtpCanSeeIt(): Promise<void> throws Error {
 /// The same log over the MAVLink log protocol (LOG_REQUEST_LIST / DATA): listed, downloaded whole, and the bytes are those FTP gave
 /// (whose CRC the vehicle checked), as far as both go: the file may have grown between the two downloads, never changed.
 async function protocolMatchesFtp(s: Sitl, viaFtp: Uint8Array): Promise<void> throws Error {
-  const lp = new LogProtocolClient(s.conn, s.target, { timeoutMs: 2000, retries: 4, silenceMs: 500 })
+  const lp = new LogProtocolClient(
+    s.conn,
+    s.target,
+    { timeoutMs: 2000, retries: 4, silenceMs: 500 }
+  )
   const logs = await lp.list()
   println(`SPIKE log protocol lists ${logs.length} logs`)
   expect(logs.length >= 1).toBe(true)
@@ -854,7 +955,12 @@ function quaternionOf(roll: f64, pitch: f64, yaw: f64): f64[] {
   const sp = Math.sin(pitch / 2.0)
   const cy = Math.cos(yaw / 2.0)
   const sy = Math.sin(yaw / 2.0)
-  return [cr * cp * cy + sr * sp * sy, sr * cp * cy - cr * sp * sy, cr * sp * cy + sr * cp * sy, cr * cp * sy - sr * sp * cy]
+  return [
+    cr * cp * cy + sr * sp * sy,
+    sr * cp * cy - cr * sp * sy,
+    cr * sp * cy + sr * cp * sy,
+    cr * cp * sy - sr * sp * cy
+  ]
 }
 
 /// Whether two quaternions are one turn (q and -q are).
@@ -911,7 +1017,13 @@ async function turnTo(cmd: CommandCall, pose: SimPose, position: int): Promise<v
 }
 
 /// Turns SITL's vehicle to roll, pitch and yaw (radians, yaw within -pi to pi) and waits until SIMSTATE says it has turned.
-async function turnToAngles(cmd: CommandCall, pose: SimPose, roll: f64, pitch: f64, yaw: f64): Promise<void> throws Error {
+async function turnToAngles(
+  cmd: CommandCall,
+  pose: SimPose,
+  roll: f64,
+  pitch: f64,
+  yaw: f64
+): Promise<void> throws Error {
   const want = quaternionOf(roll, pitch, yaw)
   await cmd.run(MavCmd.DO_SET_SERVO, [5.0, 1150.0])
   await cmd.run(MavCmd.DO_SET_SERVO, [6.0, pulseOf(roll)])
@@ -995,7 +1107,10 @@ async function startSpin(cmd: CommandCall, pose: SimPose, t: MagTurn): Promise<v
   const axes = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [1.0, 1.0, 0.0]]
   const a = axes[t.axis]
   const biggest = Math.max(Math.abs(a[0]), Math.abs(a[1]), Math.abs(a[2]))
-  await cmd.run(MavCmd.DO_SET_SERVO, [5.0, 1300.0 + Math.round(Math.PI / 4.0 / (2.0 * Math.PI) * 700.0)])
+  await cmd.run(
+    MavCmd.DO_SET_SERVO,
+    [5.0, 1300.0 + Math.round(Math.PI / 4.0 / (2.0 * Math.PI) * 700.0)]
+  )
   await cmd.run(MavCmd.DO_SET_SERVO, [6.0, 1500.0 + Math.round(a[0] / biggest * 500.0)])
   await cmd.run(MavCmd.DO_SET_SERVO, [7.0, 1500.0 + Math.round(a[1] / biggest * 500.0)])
   await cmd.run(MavCmd.DO_SET_SERVO, [8.0, 1500.0 + Math.round(a[2] / biggest * 500.0)])
@@ -1099,7 +1214,12 @@ async function askForCompassMessages(cmd: CommandCall): Promise<void> throws Err
 
 /// A parameter of the vehicle as a number (the integers too).
 async function numberOf(s: Sitl, id: string): Promise<f64> throws Error {
-  const p = await new ParamRead(s.conn, s.target, s.encoding, { timeoutMs: 1000, retries: 3 }).run(id)
+  const p = await new ParamRead(
+    s.conn,
+    s.target,
+    s.encoding,
+    { timeoutMs: 1000, retries: 3 }
+  ).run(id)
   match (p.value) {
     Real { value } => value,
     Int { value } => value as f64,
@@ -1158,7 +1278,11 @@ async function calibratesTheCompassAndKeepsItOnlyWhenAccepted(): Promise<void> t
 }
 
 /// The work of the cancel test: two progress, and then the page is left.
-async function leaveAfterTwoProgress(cal: CompassCalibration, cmd: CommandCall, pose: SimPose): Promise<void> throws Error {
+async function leaveAfterTwoProgress(
+  cal: CompassCalibration,
+  cmd: CommandCall,
+  pose: SimPose
+): Promise<void> throws Error {
   let seen = 0
   const reports: CompassReport[] = []
   await driveCompass(cal, cmd, pose, reports, 120, (_p: CompassProgress) => {
@@ -1245,7 +1369,10 @@ async function refusesToCalibrateWhileArmed(): Promise<void> throws Error {
     let armed = false
     for (let i = 0; i < 90 && !armed && (Date.now() as int) < deadline; i++) {
       const mode = await cmd.run(MavCmd.DO_SET_MODE, [1.0, 4.0])
-      const res = if (mode == MavResult.ACCEPTED) await cmd.run(MavCmd.COMPONENT_ARM_DISARM, [1.0]) else mode
+      const res = if (mode == MavResult.ACCEPTED) await cmd.run(
+        MavCmd.COMPONENT_ARM_DISARM,
+        [1.0]
+      ) else mode
       armed = res == MavResult.ACCEPTED && await until(() => f.armed, 3, deadline)
       if (!armed) {
         await delay(1000)
@@ -1256,7 +1383,9 @@ async function refusesToCalibrateWhileArmed(): Promise<void> throws Error {
     expect(await cal.startAccel(AccelCalKind.FULL)).toBe(MavResult.FAILED)
     expect(await cal.gyro()).toBe(MavResult.FAILED)
     expect(f.texts.indexOf("Disarm to allow calibration") >= 0).toBe(true)
-    expect(await new CompassCalibration(s.conn, s.target, { timeoutMs: 2000 }).start()).toBe(MavResult.FAILED)
+    expect(
+      await new CompassCalibration(s.conn, s.target, { timeoutMs: 2000 }).start()
+    ).toBe(MavResult.FAILED)
     expect(f.texts.indexOf("Disarm to allow compass calibration") >= 0).toBe(true)
   } finally {
     await s.stop()
@@ -1274,7 +1403,13 @@ function motorTestsRun(): bool {
 }
 
 /// Waits until output `output` of the main port is above (`above`) or at most (`!above`) `pulse` µs, up to `seconds`.
-async function outputIs(monitor: ServoMonitor, output: int, pulse: int, above: bool, seconds: int): Promise<bool> throws AbortError {
+async function outputIs(
+  monitor: ServoMonitor,
+  output: int,
+  pulse: int,
+  above: bool,
+  seconds: int
+): Promise<bool> throws AbortError {
   for (let i = 0; i < seconds * 20; i++) {
     const p = monitor.pulse(0, output)
     if (p > 0 && (if (above) p > pulse else p <= pulse)) {
@@ -1298,7 +1433,12 @@ async function spinning(monitor: ServoMonitor, rest: int): Promise<string> throw
 }
 
 /// Waits (up to `seconds`) until exactly the outputs `which` spin, as `spinning` says.
-async function spinsOnly(monitor: ServoMonitor, rest: int, which: string, seconds: int): Promise<bool> throws AbortError {
+async function spinsOnly(
+  monitor: ServoMonitor,
+  rest: int,
+  which: string,
+  seconds: int
+): Promise<bool> throws AbortError {
   for (let i = 0; i < seconds * 20; i++) {
     if (await spinning(monitor, rest) == which) {
       return true
@@ -1377,7 +1517,10 @@ async function acceptsTheMotorTestWhileArmed(): Promise<void> throws Error {
     let armed = false
     for (let i = 0; i < 90 && !armed && (Date.now() as int) < deadline; i++) {
       const mode = await cmd.run(MavCmd.DO_SET_MODE, [1.0, 4.0])
-      const res = if (mode == MavResult.ACCEPTED) await cmd.run(MavCmd.COMPONENT_ARM_DISARM, [1.0]) else mode
+      const res = if (mode == MavResult.ACCEPTED) await cmd.run(
+        MavCmd.COMPONENT_ARM_DISARM,
+        [1.0]
+      ) else mode
       armed = res == MavResult.ACCEPTED && await until(() => f.armed, 3, deadline)
       if (!armed) {
         await delay(1000)
@@ -1417,7 +1560,9 @@ async function guidedFlightIsAsked(): Promise<bool> throws Error {
 /// to that altitude; the speed and home are accepted.
 async function guidedControlMovesTheRealVehicle(): Promise<void> throws Error {
   if (!(await guidedFlightIsAsked())) {
-    println("SITL guided control test skipped: set SITL_FLIGHT=1, or make a file named .sitl-guided in the directory the tests run in (arms, takes off, flies, lands: minutes)")
+    println(
+      "SITL guided control test skipped: set SITL_FLIGHT=1, or make a file named .sitl-guided in the directory the tests run in (arms, takes off, flies, lands: minutes)"
+    )
     return
   }
   const sitl = await startSitl(1)
@@ -1433,7 +1578,10 @@ async function guidedControlMovesTheRealVehicle(): Promise<void> throws Error {
     let armed = false
     for (let i = 0; i < 90 && !armed && (Date.now() as int) < deadline; i++) {
       const mode = await cmd.run(MavCmd.DO_SET_MODE, [1.0, 4.0])
-      const res = if (mode == MavResult.ACCEPTED) await cmd.run(MavCmd.COMPONENT_ARM_DISARM, [1.0]) else mode
+      const res = if (mode == MavResult.ACCEPTED) await cmd.run(
+        MavCmd.COMPONENT_ARM_DISARM,
+        [1.0]
+      ) else mode
       armed = res == MavResult.ACCEPTED && await until(() => f.armed, 3, deadline)
       if (!armed) {
         await delay(1000)
@@ -1449,7 +1597,11 @@ async function guidedControlMovesTheRealVehicle(): Promise<void> throws Error {
     // out of GUIDED (LOITER) a reposition is DENIED, and it changes no mode
     const loiter = await control.setMode(5)
     expect(loiter.accepted).toBe(true)
-    const denied = await control.reposition(lat0 as f64 / 10000000.0 + 0.0003, lon0 as f64 / 10000000.0, 20.0)
+    const denied = await control.reposition(
+      lat0 as f64 / 10000000.0 + 0.0003,
+      lon0 as f64 / 10000000.0,
+      20.0
+    )
     println(`SPIKE reposition in LOITER: ${denied.name}, mode ${f.mode}`)
     expect(denied.name).toBe("DENIED")
     expect(f.mode).toBe(5)
@@ -1460,12 +1612,20 @@ async function guidedControlMovesTheRealVehicle(): Promise<void> throws Error {
     const speed = await control.setSpeed(5.0)
     println(`SPIKE speed: ${speed.name}`)
     expect(speed.accepted).toBe(true)
-    const go = await control.reposition(lat0 as f64 / 10000000.0 + 0.0003, lon0 as f64 / 10000000.0, 20.0)
+    const go = await control.reposition(
+      lat0 as f64 / 10000000.0 + 0.0003,
+      lon0 as f64 / 10000000.0,
+      20.0
+    )
     println(`SPIKE reposition in GUIDED: ${go.name}`)
     expect(go.accepted).toBe(true)
     expect(await until(() => f.lat > lat0 + 2500 && f.relAltMm > 18000, 60, deadline)).toBe(true)
     // another altitude where it is
-    const here = await control.changeAltitude(f.lat as f64 / 10000000.0, f.lon as f64 / 10000000.0, 12.0)
+    const here = await control.changeAltitude(
+      f.lat as f64 / 10000000.0,
+      f.lon as f64 / 10000000.0,
+      12.0
+    )
     println(`SPIKE change altitude: ${here.name}`)
     expect(here.accepted).toBe(true)
     expect(await until(() => f.relAltMm < 14000, 30, deadline)).toBe(true)
@@ -1473,7 +1633,14 @@ async function guidedControlMovesTheRealVehicle(): Promise<void> throws Error {
     // current altitude" (Location::sanitize), neither a place
     const raw = new CommandCall(s.conn, s.target, { timeoutMs: 2000, retries: 0 })
     const zero = await raw.runInt(MavCmd.DO_REPOSITION, 6, [-1.0, 0.0, 0.0, 0.0], 0, 0, 20.0)
-    const level = await raw.runInt(MavCmd.DO_REPOSITION, 6, [-1.0, 0.0, 0.0, 0.0], f.lat, f.lon, 0.0)
+    const level = await raw.runInt(
+      MavCmd.DO_REPOSITION,
+      6,
+      [-1.0, 0.0, 0.0, 0.0],
+      f.lat,
+      f.lon,
+      0.0
+    )
     println(`SPIKE raw reposition to 0,0: ${resultName(zero)}; to altitude 0 above home: ${resultName(level)}`)
     expect(zero).toBe(MavResult.DENIED)
     expect(level).toBe(MavResult.DENIED)
@@ -1492,7 +1659,13 @@ async function guidedControlMovesTheRealVehicle(): Promise<void> throws Error {
 /// What the vehicle answers to a MISSION_COUNT of `n` items of `type`, as one word: `REQUEST 0` (it takes the count), or the result of its
 /// MISSION_ACK (`NO_SPACE` ...), or `SILENT`. A count that was taken is ended with a count of 0 (which clears the type again).
 async function whatACountDraws(s: Sitl, n: int, type: int): Promise<string> throws Error {
-  const reply = s.conn.waitFor((r: Received) => r.packet.header.sysid == s.target.system && (r.message instanceof MissionRequest || r.message instanceof MissionRequestInt || r.message instanceof MissionAck), 2000)
+  const reply = s.conn.waitFor(
+    (r: Received) => r.packet.header.sysid == s.target.system && (
+      r.message instanceof MissionRequest || r.message instanceof MissionRequestInt ||
+        r.message instanceof MissionAck
+    ),
+    2000
+  )
   const m = new MissionCount()
   m.targetSystem = s.target.system as u8
   m.targetComponent = s.target.component as u8
@@ -1517,7 +1690,11 @@ async function whatACountDraws(s: Sitl, n: int, type: int): Promise<string> thro
     end.targetComponent = s.target.component as u8
     end.count = 0
     end.missionType = type as u8
-    const ended = s.conn.waitFor((r2: Received) => r2.packet.header.sysid == s.target.system && r2.message instanceof MissionAck, 2000)
+    const ended = s.conn.waitFor(
+      (r2: Received) => r2.packet.header.sysid == s.target.system &&
+        r2.message instanceof MissionAck,
+      2000
+    )
     await s.conn.send(end)
     await ended
   }
@@ -1581,7 +1758,13 @@ function aMissionItemOf(s: Sitl, item: MissionEntry, seq: int): MissionItemInt {
 
 /// A waypoint at (lat, lon) degrees, `alt` m above home.
 function aWaypoint(lat: f64, lon: f64, alt: f32): MissionEntry {
-  return new MissionEntry(16, MavFrame.GLOBAL_RELATIVE_ALT_INT, (lat * 10000000.0) as int, (lon * 10000000.0) as int, alt)
+  return new MissionEntry(
+    16,
+    MavFrame.GLOBAL_RELATIVE_ALT_INT,
+    (lat * 10000000.0) as int,
+    (lon * 10000000.0) as int,
+    alt
+  )
 }
 
 /// THE SPIKE of the mission protocol (a test, not a feature; no flight needed): what ArduCopter does with an upload, a download, a clear,
@@ -1593,7 +1776,9 @@ function aWaypoint(lat: f64, lon: f64, alt: f32): MissionEntry {
 async function missionProtocolOnTheRealVehicle(): Promise<void> throws Error {
   const flight = env.get("SITL_FLIGHT")
   if (!(flight != null && flight! == "1") && !(await exists(".sitl-mission"))) {
-    println("SITL mission test skipped: set SITL_FLIGHT=1, or make a file named .sitl-mission in the directory the tests run in (about 25 s)")
+    println(
+      "SITL mission test skipped: set SITL_FLIGHT=1, or make a file named .sitl-mission in the directory the tests run in (about 25 s)"
+    )
     return
   }
   const sitl = await startSitl(1)
@@ -1613,7 +1798,11 @@ async function missionProtocolOnTheRealVehicle(): Promise<void> throws Error {
     }
     println(`SPIKE vehicle says: ${f.texts.join(" | ")}`)
     // item 0 is the home position: what comes back for it?
-    const sent = [aWaypoint(52.1, 21.1, 0.0), new MissionEntry(22, MavFrame.GLOBAL_RELATIVE_ALT_INT, 0, 0, 10.0), aWaypoint(52.2, 21.2, 20.0)]
+    const sent = [
+      aWaypoint(52.1, 21.1, 0.0),
+      new MissionEntry(22, MavFrame.GLOBAL_RELATIVE_ALT_INT, 0, 0, 10.0),
+      aWaypoint(52.2, 21.2, 20.0)
+    ]
     sent[2].param1 = 3.0
     await client.upload(sent)
     const back = await client.download()
@@ -1675,7 +1864,13 @@ async function missionProtocolOnTheRealVehicle(): Promise<void> throws Error {
     for (const v of fence) {
       v.param1 = 3.0
     }
-    const rally = [new MissionEntry(5100, MavFrame.GLOBAL_RELATIVE_ALT_INT, 521000000, 211000000, 30.0)]
+    const rally = [new MissionEntry(
+      5100,
+      MavFrame.GLOBAL_RELATIVE_ALT_INT,
+      521000000,
+      211000000,
+      30.0
+    )]
     for (const t of [MavMissionType.FENCE, MavMissionType.RALLY]) {
       try {
         await client.upload(if (t == MavMissionType.FENCE) fence else rally, t)
@@ -1707,7 +1902,14 @@ function pulseAt(monitor: RcMonitor, i: int): int {
 
 /// Waits until channel `i` is `pulse` (the vehicle's own say, RC_CHANNELS), at most `ms`; the ms it took, or -1. `keep` is called every
 /// 40 ms meanwhile: `over.set(keep)` when there is an `over` (a caller that has to keep calling `set`).
-async function pulseBecomes(monitor: RcMonitor, i: int, pulse: int, ms: int, over: RcOverride?, keep: int[]): Promise<int> throws Error {
+async function pulseBecomes(
+  monitor: RcMonitor,
+  i: int,
+  pulse: int,
+  ms: int,
+  over: RcOverride?,
+  keep: int[]
+): Promise<int> throws Error {
   const began = Date.now() as int
   while ((Date.now() as int) - began < ms) {
     if (pulseAt(monitor, i) == pulse) {
@@ -1727,7 +1929,9 @@ async function pulseBecomes(monitor: RcMonitor, i: int, pulse: int, ms: int, ove
 async function theRealVehicleObeysAndLetsGoOfTheOverride(): Promise<void> throws Error {
   const flight = env.get("SITL_FLIGHT")
   if (!(flight != null && flight! == "1") && !(await exists(".sitl-rc"))) {
-    println("SITL RC override test skipped: set SITL_FLIGHT=1, or make a file named .sitl-rc in the directory the tests run in (about 1 min)")
+    println(
+      "SITL RC override test skipped: set SITL_FLIGHT=1, or make a file named .sitl-rc in the directory the tests run in (about 1 min)"
+    )
     return
   }
   const sitl = await startSitl(1)
@@ -1937,7 +2141,11 @@ async function passesBytesThroughASerialPort(): Promise<void> throws Error {
     const fromDevice = new Gathered(device)
     const before = await fromDevice.since(0, 2000)
     println(`SITL SERIAL1 before: ${before.length} bytes, MAVLink 2 ${before.includes(0xFD)}`)
-    const port = new SerialControlStream(s.conn, s.target, { device: SerialControlDev.SERIAL1, baudrate: 57600 })
+    const port = new SerialControlStream(
+      s.conn,
+      s.target,
+      { device: SerialControlDev.SERIAL1, baudrate: 57600 }
+    )
     const fromPort = new Gathered(port)
     await delay(300)
     const ping = new Uint8Array(150)
@@ -1972,7 +2180,11 @@ async function passesBytesThroughASerialPort(): Promise<void> throws Error {
 /// What a command on `conn` gets: its MAV_RESULT, or "no answer".
 async function answerOn(conn: MavLinkConnection, target: Target): Promise<string> {
   try {
-    const r = await new CommandCall(conn, target, { timeoutMs: 500, retries: 1 }).run(MavCmd.REQUEST_MESSAGE, [148.0])
+    const r = await new CommandCall(
+      conn,
+      target,
+      { timeoutMs: 500, retries: 1 }
+    ).run(MavCmd.REQUEST_MESSAGE, [148.0])
     return `${r}`
   } catch (e: Error) {
     return "no answer"
@@ -1981,7 +2193,10 @@ async function answerOn(conn: MavLinkConnection, target: Target): Promise<string
 
 /// Whether the next heartbeat of `target` on `conn` comes signed ("none" when none comes).
 async function heartbeatOn(conn: MavLinkConnection, target: Target): Promise<string> throws Error {
-  const r = await conn.waitFor((x: Received) => x.message instanceof Heartbeat && x.packet.header.sysid == target.system, 3000)
+  const r = await conn.waitFor(
+    (x: Received) => x.message instanceof Heartbeat && x.packet.header.sysid == target.system,
+    3000
+  )
   if (r == null) "none" else if (r!.packet.signature != null) "signed" else "unsigned"
 }
 
@@ -1998,7 +2213,11 @@ async function provisionsSigningAndDisablesIt(): Promise<void> throws Error {
     expect(await answerOn(other, s.target)).toBe("0")
     const key = SigningKey.random()
     const policy = new SigningPolicy(key, UnsignedPolicy.AcceptListed([RADIO_STATUS_ID]))
-    const result = await new SigningSetup(s.conn, s.target, { timeoutMs: 1000, retries: 3 }).provision(policy)
+    const result = await new SigningSetup(
+      s.conn,
+      s.target,
+      { timeoutMs: 1000, retries: 3 }
+    ).provision(policy)
     println(`ArduCopter SITL: key provisioned, confirmed ${result.confirmed} after ${result.attempts} tries (result ${result.result ?? -1})`)
     expect(result.confirmed).toBe(true)
     expect(await heartbeatOn(s.conn, s.target)).toBe("signed")
@@ -2013,7 +2232,11 @@ async function provisionsSigningAndDisablesIt(): Promise<void> throws Error {
     // Signed with another key: not answered either; with the key: answered.
     other.useSigning(new SigningPolicy(SigningKey.random(), UnsignedPolicy.Accept))
     expect(await answerOn(other, s.target)).toBe("no answer")
-    other.useSigning(new SigningPolicy(key, UnsignedPolicy.AcceptListed([RADIO_STATUS_ID]), { linkId: 2 }))
+    other.useSigning(new SigningPolicy(
+      key,
+      UnsignedPolicy.AcceptListed([RADIO_STATUS_ID]),
+      { linkId: 2 }
+    ))
     expect(await answerOn(other, s.target)).toBe("0")
     // The ground station's policy: the vehicle's own frames are all signed, so a strict policy keeps them all.
     expect(policy.rejectedSignature + policy.rejectedReplay).toBe(0)
@@ -2031,23 +2254,68 @@ async function provisionsSigningAndDisablesIt(): Promise<void> throws Error {
 }
 
 describe("ArduCopter SITL", () => {
-  it("takes a signing key: signed traffic works, unsigned and wrongly signed commands are not answered, and signing turns off", provisionsSigningAndDisablesIt)
-  it("is overridden by the RC override as its radio, and lets go of it: after the silence, a NO_OVERRIDE, a close; not from id 254 (SITL_FLIGHT=1 or the file .sitl-rc)", theRealVehicleObeysAndLetsGoOfTheOverride)
-  it("speaks the mission protocol: upload, download, clear, the count it takes, the transfer it denies (SITL_FLIGHT=1 or the file .sitl-mission)", missionProtocolOnTheRealVehicle)
-  it("flies to a reposition, changes altitude, speed and home, in GUIDED only (SITL_FLIGHT=1 or the file .sitl-guided)", guidedControlMovesTheRealVehicle)
-  it("spins a motor, shows it in SERVO_OUTPUT_RAW, and stops it at once and on release (SITL_FLIGHT=1)", spinsAMotorAndStopsItAtOnce)
-  it("accepts the motor test while armed: the refusal is the ground station's (SITL_FLIGHT=1)", acceptsTheMotorTestWhileArmed)
-  it("writes a log that FTP can see: where, when, and what it looks like (the spike; SITL_FLIGHT=1)", writesALogWhereFtpCanSeeIt)
-  it("downloads a file by FTP, in order, and the vehicle's CRC-32 is ours; going on from the middle gives the same file", downloadsAFileAndMatchesItsCrc)
-  it("is recorded as a tlog and read back: every frame, whole and the same", recordsTheLinkAndReadsItBack)
+  it(
+    "takes a signing key: signed traffic works, unsigned and wrongly signed commands are not answered, and signing turns off",
+    provisionsSigningAndDisablesIt
+  )
+  it(
+    "is overridden by the RC override as its radio, and lets go of it: after the silence, a NO_OVERRIDE, a close; not from id 254 (SITL_FLIGHT=1 or the file .sitl-rc)",
+    theRealVehicleObeysAndLetsGoOfTheOverride
+  )
+  it(
+    "speaks the mission protocol: upload, download, clear, the count it takes, the transfer it denies (SITL_FLIGHT=1 or the file .sitl-mission)",
+    missionProtocolOnTheRealVehicle
+  )
+  it(
+    "flies to a reposition, changes altitude, speed and home, in GUIDED only (SITL_FLIGHT=1 or the file .sitl-guided)",
+    guidedControlMovesTheRealVehicle
+  )
+  it(
+    "spins a motor, shows it in SERVO_OUTPUT_RAW, and stops it at once and on release (SITL_FLIGHT=1)",
+    spinsAMotorAndStopsItAtOnce
+  )
+  it(
+    "accepts the motor test while armed: the refusal is the ground station's (SITL_FLIGHT=1)",
+    acceptsTheMotorTestWhileArmed
+  )
+  it(
+    "writes a log that FTP can see: where, when, and what it looks like (the spike; SITL_FLIGHT=1)",
+    writesALogWhereFtpCanSeeIt
+  )
+  it(
+    "downloads a file by FTP, in order, and the vehicle's CRC-32 is ours; going on from the middle gives the same file",
+    downloadsAFileAndMatchesItsCrc
+  )
+  it(
+    "is recorded as a tlog and read back: every frame, whole and the same",
+    recordsTheLinkAndReadsItBack
+  )
   it("reads a recording that another program wrote (MAVPROXY)", readsARecordingAnotherProgramWrote)
   it("lists its file system, with a time where it has one", listsTheFileSystem)
-  it("gives the whole parameter list by file transfer in under 2 s, the same as the list", ftpGivesTheListFastAndTheSame)
+  it(
+    "gives the whole parameter list by file transfer in under 2 s, the same as the list",
+    ftpGivesTheListFastAndTheSame
+  )
   it("falls back to the list when FTP is disabled by BRD_OPTIONS", disabledFtpFallsBackToTheList)
-  it("calibrates the accelerometer: six prompts in order, answered, and a result (SITL_FLIGHT=1)", calibratesTheAccelerometerInSixPositions)
-  it("calibrates the gyro and the level, and notes the RC flag (SITL_FLIGHT=1)", calibratesTheLevelAndTheGyro)
+  it(
+    "calibrates the accelerometer: six prompts in order, answered, and a result (SITL_FLIGHT=1)",
+    calibratesTheAccelerometerInSixPositions
+  )
+  it(
+    "calibrates the gyro and the level, and notes the RC flag (SITL_FLIGHT=1)",
+    calibratesTheLevelAndTheGyro
+  )
   it("refuses to calibrate while armed (SITL_FLIGHT=1)", refusesToCalibrateWhileArmed)
-  it("calibrates the compass, and keeps the result only when it is accepted (SITL_FLIGHT=1)", calibratesTheCompassAndKeepsItOnlyWhenAccepted)
-  it("cancels the compass calibration when the work is left (SITL_FLIGHT=1)", cancelsTheCompassWhenTheWorkIsLeft)
-  it("passes bytes through SERIAL1 by SERIAL_CONTROL, both ways, and gives the port back", passesBytesThroughASerialPort)
+  it(
+    "calibrates the compass, and keeps the result only when it is accepted (SITL_FLIGHT=1)",
+    calibratesTheCompassAndKeepsItOnlyWhenAccepted
+  )
+  it(
+    "cancels the compass calibration when the work is left (SITL_FLIGHT=1)",
+    cancelsTheCompassWhenTheWorkIsLeft
+  )
+  it(
+    "passes bytes through SERIAL1 by SERIAL_CONTROL, both ways, and gives the port back",
+    passesBytesThroughASerialPort
+  )
 })

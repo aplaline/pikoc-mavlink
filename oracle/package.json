@@ -1,7 +1,7 @@
 {
-  "name": "pico-mavlink-oracle",
+  "name": "pikoc-mavlink-oracle",
   "private": true,
-  "description": "Dev-time only: what node-mavlink makes of the fixtures, for Pico MAVLink to match",
+  "description": "Dev-time only: what node-mavlink makes of the fixtures, for Pikoc MAVLink to match",
   "type": "module",
   "scripts": { "counts": "node counts.mjs", "check-mappings": "node check-mappings.mjs", "interop": "node interop.mjs" },
   "dependencies": {

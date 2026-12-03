@@ -1,7 +1,7 @@
 // Little-endian reads and writes at an offset, as MAVLink lays out payloads, on the standard
 // library's DataView. Reads past the end give 0: MAVLink 2 senders drop the payload's trailing zero
 // bytes (and v1 senders may not know about extension fields), so a short payload means zeros, not an
-// error. Writes must fit.
+// error. Writes must fit: the encoders size their buffers, so a `RangeError` here is a bug (a panic).
 
 /// The byte at `at`, or 0 past the end.
 export function byteAt(b: Uint8Array, at: int): int {
@@ -39,39 +39,75 @@ export function readU8(b: Uint8Array, at: int): u8 {
 }
 
 export function readI8(b: Uint8Array, at: int): i8 {
-  return span(b, at, 1).getInt8(0) as i8
+  try {
+    return span(b, at, 1).getInt8(0) as i8
+  } catch (e: RangeError) {
+    panic(`mavlink bytes: ${e.message}`)
+  }
 }
 
 export function readU16(b: Uint8Array, at: int): u16 {
-  return span(b, at, 2).getUint16(0, true) as u16
+  try {
+    return span(b, at, 2).getUint16(0, true) as u16
+  } catch (e: RangeError) {
+    panic(`mavlink bytes: ${e.message}`)
+  }
 }
 
 export function readI16(b: Uint8Array, at: int): i16 {
-  return span(b, at, 2).getInt16(0, true) as i16
+  try {
+    return span(b, at, 2).getInt16(0, true) as i16
+  } catch (e: RangeError) {
+    panic(`mavlink bytes: ${e.message}`)
+  }
 }
 
 export function readU32(b: Uint8Array, at: int): u32 {
-  return span(b, at, 4).getUint32(0, true) as u32
+  try {
+    return span(b, at, 4).getUint32(0, true) as u32
+  } catch (e: RangeError) {
+    panic(`mavlink bytes: ${e.message}`)
+  }
 }
 
 export function readI32(b: Uint8Array, at: int): i32 {
-  return span(b, at, 4).getInt32(0, true) as i32
+  try {
+    return span(b, at, 4).getInt32(0, true) as i32
+  } catch (e: RangeError) {
+    panic(`mavlink bytes: ${e.message}`)
+  }
 }
 
 export function readU64(b: Uint8Array, at: int): u64 {
-  return span(b, at, 8).getBigUint64(0, true)
+  try {
+    return span(b, at, 8).getBigUint64(0, true)
+  } catch (e: RangeError) {
+    panic(`mavlink bytes: ${e.message}`)
+  }
 }
 
 export function readI64(b: Uint8Array, at: int): i64 {
-  return span(b, at, 8).getBigInt64(0, true)
+  try {
+    return span(b, at, 8).getBigInt64(0, true)
+  } catch (e: RangeError) {
+    panic(`mavlink bytes: ${e.message}`)
+  }
 }
 
 export function readF32(b: Uint8Array, at: int): f32 {
-  return span(b, at, 4).getFloat32(0, true)
+  try {
+    return span(b, at, 4).getFloat32(0, true)
+  } catch (e: RangeError) {
+    panic(`mavlink bytes: ${e.message}`)
+  }
 }
 
 export function readF64(b: Uint8Array, at: int): f64 {
-  return span(b, at, 8).getFloat64(0, true)
+  try {
+    return span(b, at, 8).getFloat64(0, true)
+  } catch (e: RangeError) {
+    panic(`mavlink bytes: ${e.message}`)
+  }
 }
 
 /// Text up to the first NUL (or `n` bytes), as `char[n]` fields hold it; invalid UTF-8 becomes
@@ -92,20 +128,45 @@ export function writeUint(b: Uint8Array, at: int, n: int, v: int): void {
 }
 
 export function writeU64(b: Uint8Array, at: int, v: u64): void {
-  new DataView(b).setBigUint64(at, v, true)
+  try {
+    new DataView(b).setBigUint64(at, v, true)
+  } catch (e: RangeError) {
+    panic(`mavlink bytes: ${e.message}`)
+  }
 }
 
 export function writeF32(b: Uint8Array, at: int, v: f32): void {
-  new DataView(b).setFloat32(at, v, true)
+  try {
+    new DataView(b).setFloat32(at, v, true)
+  } catch (e: RangeError) {
+    panic(`mavlink bytes: ${e.message}`)
+  }
 }
 
 export function writeF64(b: Uint8Array, at: int, v: f64): void {
-  new DataView(b).setFloat64(at, v, true)
+  try {
+    new DataView(b).setFloat64(at, v, true)
+  } catch (e: RangeError) {
+    panic(`mavlink bytes: ${e.message}`)
+  }
 }
 
 /// `s` as UTF-8 in `n` bytes, cut at `n` and NUL-padded (the rest of the field stays 0).
 export function writeChars(b: Uint8Array, at: int, n: int, s: string): void {
   const bytes = new TextEncoder().encode(s)
   const len = if (bytes.length < n) bytes.length else n
-  b.setAll(bytes.subarray(0, len), at)
+  try {
+    b.setAll(bytes.subarray(0, len), at)
+  } catch (e: RangeError) {
+    panic(`mavlink bytes: ${e.message}`)
+  }
+}
+
+/// Copies `src` into `dst` at `at`. Callers size `dst` to fit, so a `RangeError` is a bug (a panic).
+export function copyInto(dst: Uint8Array, src: Uint8Array, at: int): void {
+  try {
+    dst.setAll(src, at)
+  } catch (e: RangeError) {
+    panic(`mavlink bytes: ${e.message}`)
+  }
 }

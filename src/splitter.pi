@@ -2,7 +2,7 @@
 // CRC-extra. A frame of a known message with a bad CRC drops one byte (its start byte was a false
 // match); a frame of an unknown message is skipped whole.
 import { MSG_ID_MAGIC_NUMBER } from "./dialects/magic-numbers"
-import { readUint } from "./bytes"
+import { copyInto, readUint } from "./bytes"
 import { x25crc } from "./crc"
 import { CHECKSUM_LENGTH, MavLinkProtocolV1, MavLinkProtocolV2, SIGNATURE_LENGTH } from "./protocol"
 
@@ -157,13 +157,13 @@ export class MavLinkPacketSplitter {
         size *= 2
       }
       const next = new Uint8Array(size)
-      next.setAll(buffer.slice(start, end), 0)
+      copyInto(next, buffer.slice(start, end), 0)
       buffer = next
       scan -= start
       start = 0
       end = waiting
     }
-    buffer.setAll(chunk, end)
+    copyInto(buffer, chunk, end)
     end += chunk.length
   }
 

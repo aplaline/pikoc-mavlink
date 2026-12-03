@@ -14,7 +14,15 @@ import { MavLinkProtocolV2 } from "./protocol"
 import { ParamEncoding, TypedParamValue, decodeParam, encodeParam, showParam } from "./params"
 import { PackedParam, ParamPackError, encodeParamPack } from "./parampack"
 import { Crc32 } from "./crc32"
-import { FTP_MAX_DATA, FtpError, FtpNack, FtpOpcode, FtpPacket, ftpMessage, ftpPacketOf } from "./ftp"
+import {
+  FTP_MAX_DATA,
+  FtpError,
+  FtpNack,
+  FtpOpcode,
+  FtpPacket,
+  ftpMessage,
+  ftpPacketOf
+} from "./ftp"
 import { ByteStream } from "./stream"
 import { SimLogs } from "./simlogs"
 import { SimCalibration } from "./simcal"
@@ -27,7 +35,27 @@ import { SimSigning } from "./simsigning"
 import { SimSerial } from "./simserial"
 import { actualRate, desiredRate } from "./simrate"
 import { Heartbeat, MavAutopilot, MavModeFlag, MavState, MavType } from "./dialects/minimal"
-import { Attitude, AttitudeTarget, CommandAck, CommandLong, FileTransferProtocol, MavCmd, MavDataStream, MavParamType, MavResult, ParamRequestList, ParamRequestRead, ParamSet, ParamValue, RcChannels, RequestDataStream, ServoOutputRaw, SysStatus, SystemTime, TimeSync } from "./dialects/common"
+import {
+  Attitude,
+  AttitudeTarget,
+  CommandAck,
+  CommandLong,
+  FileTransferProtocol,
+  MavCmd,
+  MavDataStream,
+  MavParamType,
+  MavResult,
+  ParamRequestList,
+  ParamRequestRead,
+  ParamSet,
+  ParamValue,
+  RcChannels,
+  RequestDataStream,
+  ServoOutputRaw,
+  SysStatus,
+  SystemTime,
+  TimeSync
+} from "./dialects/common"
 import { AutopilotVersion, GlobalPositionInt, MavProtocolCapability } from "./dialects/standard"
 
 /// An FTP request and who sent it.
@@ -249,19 +277,52 @@ export class SimulatedAutopilot {
   /// The time between ticks (ms), as `start` was given it: the vehicle moves by that much at each.
   tickMs: int = 1000
 
-  constructor(stream: ByteStream, params: SimParam[] = defaultSimParams(), sysid: int = 1, compid: int = 1) {
+  constructor(
+    stream: ByteStream,
+    params: SimParam[] = defaultSimParams(),
+    sysid: int = 1,
+    compid: int = 1
+  ) {
     this.sysid = sysid
     this.compid = compid
     this.bootedAt = Date.now() as int
     this.conn = new MavLinkConnection(stream, { protocol: new MavLinkProtocolV2(sysid, compid) })
     this.params = params
-    this.control = new SimControl(conn, () => this.ticks >= 3, (system: int, component: int) => this.forMe(system, component))
-    this.logs = new SimLogs(conn, fsFiles, fsTimes, () => this.control.isArmed(), (system: int, component: int) => this.forMe(system, component))
-    this.calibration = new SimCalibration(conn, () => this.control.isArmed(), (system: int, component: int) => this.forMe(system, component))
-    this.compass = new SimCompass(conn, () => this.control.isArmed(), (system: int, component: int) => this.forMe(system, component))
-    this.motors = new SimMotors(conn, () => this.control.isArmed(), (system: int, component: int) => this.forMe(system, component))
-    this.signing = new SimSigning(conn, (system: int, component: int) => this.forMe(system, component))
-    this.rcOverride = new SimRc((system: int, component: int) => this.forMe(system, component), () => this.rc)
+    this.control = new SimControl(
+      conn,
+      () => this.ticks >= 3,
+      (system: int, component: int) => this.forMe(system, component)
+    )
+    this.logs = new SimLogs(
+      conn,
+      fsFiles,
+      fsTimes,
+      () => this.control.isArmed(),
+      (system: int, component: int) => this.forMe(system, component)
+    )
+    this.calibration = new SimCalibration(
+      conn,
+      () => this.control.isArmed(),
+      (system: int, component: int) => this.forMe(system, component)
+    )
+    this.compass = new SimCompass(
+      conn,
+      () => this.control.isArmed(),
+      (system: int, component: int) => this.forMe(system, component)
+    )
+    this.motors = new SimMotors(
+      conn,
+      () => this.control.isArmed(),
+      (system: int, component: int) => this.forMe(system, component)
+    )
+    this.signing = new SimSigning(
+      conn,
+      (system: int, component: int) => this.forMe(system, component)
+    )
+    this.rcOverride = new SimRc(
+      (system: int, component: int) => this.forMe(system, component),
+      () => this.rc
+    )
     this.missions = new SimMissions(
       conn,
       () => this.control.isArmed(),
@@ -270,7 +331,10 @@ export class SimulatedAutopilot {
       () => this.control.homeLon,
       () => this.control.homeAmsl,
     )
-    this.serial = new SimSerial(conn, (system: int, component: int) => this.forMe(system, component))
+    this.serial = new SimSerial(
+      conn,
+      (system: int, component: int) => this.forMe(system, component)
+    )
     conn.on((r: Received) => this.handle(r))
   }
 
@@ -521,7 +585,9 @@ export class SimulatedAutopilot {
     if (down) {
       return
     }
-    if (signing.handle(r) || logs.handle(r) || calibration.handle(r) || compass.handle(r) || motors.handle(r) || rcOverride.handle(r) || missions.handle(r) || control.handle(r) || serial.handle(r)) {
+    if (signing.handle(r) || logs.handle(r) || calibration.handle(r) || compass.handle(r) ||
+        motors.handle(r) || rcOverride.handle(r) || missions.handle(r) || control.handle(r) ||
+        serial.handle(r)) {
       return
     }
     const m = r.message
@@ -529,7 +595,8 @@ export class SimulatedAutopilot {
       if (!forMe(m.targetSystem as int, m.targetComponent as int)) {
         return
       }
-      const wants = (m.command as int == MavCmd.REQUEST_MESSAGE && m._param1 as int == AutopilotVersion.MSG_ID)
+      const wants = (m.command as int == MavCmd.REQUEST_MESSAGE &&
+          m._param1 as int == AutopilotVersion.MSG_ID)
         || m.command as int == MavCmd.REQUEST_AUTOPILOT_CAPABILITIES
       if (m.command as int == MavCmd.REQUEST_MESSAGE && m._param1 as int == SystemTime.MSG_ID) {
         systemTimeRequests += 1
@@ -544,7 +611,8 @@ export class SimulatedAutopilot {
         // Honoured for the messages it sends on its own (ATTITUDE_TARGET only when asked for), unless it is set to refuse.
         const id = m._param1 as int
         const microseconds = m._param2 as int
-        const accepted = !rejectIntervals && (id == SysStatus.MSG_ID || id == Attitude.MSG_ID || id == AttitudeTarget.MSG_ID)
+        const accepted = !rejectIntervals &&
+          (id == SysStatus.MSG_ID || id == Attitude.MSG_ID || id == AttitudeTarget.MSG_ID)
         if (accepted) {
           const ms = if (microseconds < 0) -1 else if (microseconds == 0) 0 else if (microseconds < 1000) 1 else microseconds / 1000
           applyInterval(id, ms)
@@ -661,7 +729,15 @@ export class SimulatedAutopilot {
 
   /// Sends a reply to the FTP request `ask`: Ack or Nack, with `data`, to whoever asked (its system and component). The reply
   /// is kept to answer a repeat of the request with (`remember`), also when it is lost on its way out.
-  ftpReply(ask: FtpAsk, opcode: int, data: Uint8Array, seq: int, offset: int, burstComplete: bool, remember: bool = true): void {
+  ftpReply(
+    ask: FtpAsk,
+    opcode: int,
+    data: Uint8Array,
+    seq: int,
+    offset: int,
+    burstComplete: bool,
+    remember: bool = true
+  ): void {
     const p = new FtpPacket()
     p.seq = seq & 0xFFFF
     p.session = ask.req.session
@@ -691,7 +767,15 @@ export class SimulatedAutopilot {
       data.set(1, errno)
     }
     // "No session free" is not kept: the same request asked again may well find one.
-    ftpReply(ask, FtpOpcode.NACK, data, ask.req.seq + 1, ask.req.offset, false, error != FtpNack.NO_SESSIONS_AVAILABLE)
+    ftpReply(
+      ask,
+      FtpOpcode.NACK,
+      data,
+      ask.req.seq + 1,
+      ask.req.offset,
+      false,
+      error != FtpNack.NO_SESSIONS_AVAILABLE
+    )
   }
 
   ftpHandle(m: FileTransferProtocol, from: Target): void {
@@ -1114,7 +1198,11 @@ export class SimulatedAutopilot {
     const slice: PackedParam[] = []
     for (let i = from; i < to; i++) {
       const p = params[i]
-      const packed: PackedParam = { name: p.id, value: p.value, firmwareDefault: if (withDefaults) p.firmwareDefault else null }
+      const packed: PackedParam = {
+        name: p.id,
+        value: p.value,
+        firmwareDefault: if (withDefaults) p.firmwareDefault else null
+      }
       slice.push(packed)
     }
     const total = if (ftpMode == "incomplete") params.length + 3 else params.length
@@ -1127,7 +1215,10 @@ export class SimulatedAutopilot {
 
   rounded(id: string, v: TypedParamValue): TypedParamValue {
     match (v) {
-      Real { value, type } => if (rounding.includes(id)) TypedParamValue.Real(Math.round(value), type) else v,
+      Real {
+        value,
+        type
+      } => if (rounding.includes(id)) TypedParamValue.Real(Math.round(value), type) else v,
       Int { } => v,
     }
   }

@@ -113,7 +113,7 @@ export class Calibration {
   readonly target: Target
   readonly options: ParamOptions
   /// How long a command that calibrates waits for its ack (ms).
-  readonly ackMs: int
+  public readonly ackMs: int
   /// For the commands that are answered at once: sent once.
   readonly quick: CommandCall
   /// For the commands that calibrate: sent once, and waited for for `ackMs`.
@@ -121,13 +121,26 @@ export class Calibration {
   /// Whether the last `rcCalibration` could not clear the vehicle's RC calibration flag (it may still be set).
   public rcFlagStuck: bool = false
 
-  constructor(conn: MavLinkConnection, target: Target, options: ParamOptions = {}, ackMs: int = 30_000) {
+  constructor(
+    conn: MavLinkConnection,
+    target: Target,
+    options: ParamOptions = {},
+    ackMs: int = 30_000
+  ) {
     this.conn = conn
     this.target = target
     this.options = options
     this.ackMs = ackMs
-    this.quick = new CommandCall(conn, target, { timeoutMs: options.timeoutMs ?? 1000, retries: 0, signal: options.signal })
-    this.slow = new CommandCall(conn, target, { timeoutMs: ackMs, retries: 0, signal: options.signal })
+    this.quick = new CommandCall(
+      conn,
+      target,
+      { timeoutMs: options.timeoutMs ?? 1000, retries: 0, signal: options.signal }
+    )
+    this.slow = new CommandCall(
+      conn,
+      target,
+      { timeoutMs: ackMs, retries: 0, signal: options.signal }
+    )
   }
 
   /// MAV_RESULT of MAV_CMD_PREFLIGHT_CALIBRATION with `p1` .. `p5` (the rest are zero), sent once and waited for for `ackMs`.
@@ -175,14 +188,21 @@ export class Calibration {
       throw failure!
     }
     if (cleared != "") {
-      throw new MavLinkError(cleared, "the vehicle did not end the RC calibration: its flag may still be set")
+      throw new MavLinkError(
+        cleared,
+        "the vehicle did not end the RC calibration: its flag may still be set"
+      )
     }
   }
 
   /// Clears the RC flag, with one more try; "" when the vehicle took it (ACCEPTED or UNSUPPORTED), else `TIMEOUT` (no answer) or
   /// `REFUSED` (any other answer: FAILED while armed).
   async clearRcFlag(): Promise<string> {
-    const calls = new CommandCall(conn, target, { timeoutMs: options.timeoutMs ?? 1000, retries: 0 })
+    const calls = new CommandCall(
+      conn,
+      target,
+      { timeoutMs: options.timeoutMs ?? 1000, retries: 0 }
+    )
     let why = "TIMEOUT"
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -239,7 +259,10 @@ export class Calibration {
   /// answers the vehicle. A position is answered once, and taken as answered when the vehicle accepts it; a vehicle that does not accept
   /// the answers (three in a row) ends it with `notaccepted`. Ends with the vehicle's result. `waitMs` is how long to wait for a request
   /// (the vehicle asks every second, and gives up itself after a minute or so with nothing).
-  public async run(place: (position: int) => bool, waitMs: int = 30_000): Promise<AccelCalResult> throws Error {
+  public async run(
+    place: (position: int) => bool,
+    waitMs: int = 30_000
+  ): Promise<AccelCalResult> throws Error {
     const positions: int[] = []
     const started = await startAccel(AccelCalKind.FULL)
     if (started != MavResult.ACCEPTED) {
@@ -254,7 +277,12 @@ export class Calibration {
       }
       const p = position!
       if (AccelPosition.isEnd(p)) {
-        return { ok: p == AccelPosition.SUCCESS, positions: positions, reason: if (p == AccelPosition.SUCCESS) "" else "failed", result: started }
+        return {
+          ok: p == AccelPosition.SUCCESS,
+          positions: positions,
+          reason: if (p == AccelPosition.SUCCESS) "" else "failed",
+          result: started
+        }
       }
       // The vehicle asks again every second until it has the answer: a request for the position just answered is that.
       if (!AccelPosition.isPlacement(p) || p == answered) {
@@ -290,7 +318,8 @@ function isPrompt(r: Received, target: Target): bool {
   const m = r.message
   if (m instanceof CommandLong) {
     return m.command as int == ApmCmd.ACCELCAL_VEHICLE_POS && r.packet.header.sysid == target.system
-      && (target.component == 0 || r.packet.header.compid == target.component) && wholeNumber(m._param1 as f64) >= 0
+      && (target.component == 0 || r.packet.header.compid == target.component) &&
+      wholeNumber(m._param1 as f64) >= 0
   }
   return false
 }

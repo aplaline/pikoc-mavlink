@@ -39,7 +39,12 @@ export function rcReadingOf(m: RcChannels): RcReading {
     pulses.push(pulseOf(raw[i]))
   }
   const rssi = m.rssi as int
-  const reading: RcReading = { timeBootMs: m.timeBootMs as int, count: count, pulses: pulses, rssi: if (rssi == 255) -1 else rssi }
+  const reading: RcReading = {
+    timeBootMs: m.timeBootMs as int,
+    count: count,
+    pulses: pulses,
+    rssi: if (rssi == 255) -1 else rssi
+  }
   return reading
 }
 
@@ -60,7 +65,8 @@ export class RcMonitor {
   }
 
   heard(r: Received): void {
-    if (r.packet.header.sysid != target.system || (target.component != 0 && r.packet.header.compid != target.component)) {
+    if (r.packet.header.sysid != target.system ||
+        (target.component != 0 && r.packet.header.compid != target.component)) {
       return
     }
     const m = r.message

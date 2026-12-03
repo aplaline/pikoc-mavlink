@@ -172,13 +172,23 @@ export function resultName(result: int): string {
 
 /// The result of a command the vehicle answered with `result`.
 export function controlResult(result: int): ControlResult {
-  const out: ControlResult = { acknowledged: true, result: result, accepted: result == MavResult.ACCEPTED, name: resultName(result) }
+  const out: ControlResult = {
+    acknowledged: true,
+    result: result,
+    accepted: result == MavResult.ACCEPTED,
+    name: resultName(result)
+  }
   return out
 }
 
 /// The result of a command nothing acknowledged.
 export function unacknowledged(): ControlResult {
-  const out: ControlResult = { acknowledged: false, result: -1, accepted: false, name: "UNACKNOWLEDGED" }
+  const out: ControlResult = {
+    acknowledged: false,
+    result: -1,
+    accepted: false,
+    name: "UNACKNOWLEDGED"
+  }
   return out
 }
 
@@ -193,7 +203,11 @@ export class VehicleControl {
     this.conn = conn
     this.target = target
     this.signal = options.signal
-    this.call = new CommandCall(conn, target, { timeoutMs: options.timeoutMs ?? 1000, retries: 0, signal: options.signal })
+    this.call = new CommandCall(
+      conn,
+      target,
+      { timeoutMs: options.timeoutMs ?? 1000, retries: 0, signal: options.signal }
+    )
   }
 
   /// Arms: the vehicle runs its pre-arm checks and answers FAILED (and says why in STATUSTEXT "PreArm: ...") when one fails.
@@ -217,7 +231,11 @@ export class VehicleControl {
   /// can be the ack of an earlier send, or of a normal disarm in flight: an ack is matched by its command number and sender only, so
   /// that the vehicle has STOPPED is read from its heartbeat, not from the ack).
   public async emergencyStopRetrying(gapMs: int = STOP_GAP_MS): Promise<ControlResult> throws Error {
-    const again = new CommandCall(conn, target, { timeoutMs: gapMs, retries: STOP_RESENDS, signal: signal })
+    const again = new CommandCall(
+      conn,
+      target,
+      { timeoutMs: gapMs, retries: STOP_RESENDS, signal: signal }
+    )
     try {
       return controlResult(await again.run(MavCmd.COMPONENT_ARM_DISARM, emergencyStopParams()))
     } catch (e: Error) {
@@ -244,23 +262,41 @@ export class VehicleControl {
   /// `longitude` in degrees, `altitude` metres above home (a number, above 0 and at most `MAX_REPOSITION_M`). Anything else is an
   /// `INVALID_VALUE` MavLinkError and nothing is sent: a latitude and longitude both 0 and an altitude of 0 also, because the vehicle takes them
   /// to mean "here" and DENIES the command (Location.cpp:541, :548). Sent once. ACCEPTED means the destination was loaded.
-  public async reposition(latitude: f64, longitude: f64, altitude: f64): Promise<ControlResult> throws Error {
+  public async reposition(
+    latitude: f64,
+    longitude: f64,
+    altitude: f64
+  ): Promise<ControlResult> throws Error {
     if (!(altitude > 0.0) || altitude > MAX_REPOSITION_M) {
       throw new MavLinkError("INVALID_VALUE", `a reposition altitude is above 0 and at most ${MAX_REPOSITION_M} m above home, not ${altitude}`)
     }
     const x = degreesE7(latitude, 90.0, "a latitude")
     const y = degreesE7(longitude, 180.0, "a longitude")
     if (isTheCurrentPoint(x, y)) {
-      throw new MavLinkError("INVALID_VALUE", "a latitude and a longitude of 0 and 0 mean 'where the vehicle is' to a vehicle, not a place")
+      throw new MavLinkError(
+        "INVALID_VALUE",
+        "a latitude and a longitude of 0 and 0 mean 'where the vehicle is' to a vehicle, not a place"
+      )
     }
-    return await sendInt(MavCmd.DO_REPOSITION, MavFrame.GLOBAL_RELATIVE_ALT_INT, repositionParams(), x, y, altitude)
+    return await sendInt(
+      MavCmd.DO_REPOSITION,
+      MavFrame.GLOBAL_RELATIVE_ALT_INT,
+      repositionParams(),
+      x,
+      y,
+      altitude
+    )
   }
 
   /// Goes to another altitude where the vehicle is: a reposition to `latitude` and `longitude` (the vehicle's own position, as the caller
   /// knows it) at `altitude` metres above home. A Copter has no DO_CHANGE_ALTITUDE. THE POSITION MUST BE FRESH: the vehicle flies to the place it
   /// is given, so a position from a while ago sends it back to where it was (and drops what it was flying to). The caller checks the age of the
   /// position it passes; this library cannot.
-  public async changeAltitude(latitude: f64, longitude: f64, altitude: f64): Promise<ControlResult> throws Error {
+  public async changeAltitude(
+    latitude: f64,
+    longitude: f64,
+    altitude: f64
+  ): Promise<ControlResult> throws Error {
     return await reposition(latitude, longitude, altitude)
   }
 
@@ -278,11 +314,18 @@ export class VehicleControl {
   /// Sets HOME to a place (a COMMAND_INT, frame global: the altitude is metres above SEA LEVEL, from -10000 to 100000): RTL will return there from
   /// now on, and the home altitude moves with it (every altitude above home changes its reference). A latitude and longitude of 0 and 0 are
   /// refused (a vehicle takes them for "here": use `setHomeHere`). Sent once.
-  public async setHome(latitude: f64, longitude: f64, altitude: f64): Promise<ControlResult> throws Error {
+  public async setHome(
+    latitude: f64,
+    longitude: f64,
+    altitude: f64
+  ): Promise<ControlResult> throws Error {
     const x = degreesE7(latitude, 90.0, "a latitude")
     const y = degreesE7(longitude, 180.0, "a longitude")
     if (isTheCurrentPoint(x, y)) {
-      throw new MavLinkError("INVALID_VALUE", "a latitude and a longitude of 0 and 0 mean 'where the vehicle is' to a vehicle: use setHomeHere")
+      throw new MavLinkError(
+        "INVALID_VALUE",
+        "a latitude and a longitude of 0 and 0 mean 'where the vehicle is' to a vehicle: use setHomeHere"
+      )
     }
     if (!(altitude > -10000.0) || altitude > 100000.0) {
       throw new MavLinkError("INVALID_VALUE", `a home altitude is above sea level and not ${altitude}`)
@@ -306,7 +349,14 @@ export class VehicleControl {
   }
 
   /// Sends a COMMAND_INT once, as `send` does a COMMAND_LONG.
-  async sendInt(command: int, frame: int, params: f64[], x: int, y: int, z: f64): Promise<ControlResult> throws Error {
+  async sendInt(
+    command: int,
+    frame: int,
+    params: f64[],
+    x: int,
+    y: int,
+    z: f64
+  ): Promise<ControlResult> throws Error {
     try {
       return controlResult(await call.runInt(command, frame, params, x, y, z))
     } catch (e: Error) {

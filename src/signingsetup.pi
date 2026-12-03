@@ -70,7 +70,11 @@ export class SigningSetup {
     await exchange(SigningKey.none(), null, false)
   }
 
-  async exchange(key: SigningKey, next: SigningPolicy?, signed: bool): Promise<SigningResult> throws Error {
+  async exchange(
+    key: SigningKey,
+    next: SigningPolicy?,
+    signed: bool
+  ): Promise<SigningResult> throws Error {
     const before = conn.signing
     let last: int? = null
     for (let attempt = 1; attempt <= retries + 1; attempt++) {
@@ -79,7 +83,11 @@ export class SigningSetup {
       conn.useSigning(before)
       await conn.send(setupMessage(key, next))
       conn.useSigning(next)
-      const reply = conn.waitFor((r: Received) => isAck(r) && (r.packet.signature != null) == signed, timeoutMs, signal)
+      const reply = conn.waitFor(
+        (r: Received) => isAck(r) && (r.packet.signature != null) == signed,
+        timeoutMs,
+        signal
+      )
       await conn.send(probe(attempt - 1))
       const r = await reply
       if (r != null) {
@@ -122,7 +130,8 @@ export class SigningSetup {
   isAck(r: Received): bool {
     const m = r.message
     if (m instanceof CommandAck) {
-      return r.packet.header.sysid == target.system && (target.component == 0 || r.packet.header.compid == target.component)
+      return r.packet.header.sysid == target.system &&
+        (target.component == 0 || r.packet.header.compid == target.component)
         && m.command as int == MavCmd.REQUEST_MESSAGE && m.result as int != MavResult.IN_PROGRESS
     }
     return false

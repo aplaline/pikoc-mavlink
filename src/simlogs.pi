@@ -13,7 +13,14 @@
 import { DfEncoder } from "./dataflash"
 import { MavLinkConnection, Received } from "./connection"
 import { Heartbeat } from "./dialects/minimal"
-import { LogData, LogEntry, LogErase, LogRequestData, LogRequestEnd, LogRequestList } from "./dialects/common"
+import {
+  LogData,
+  LogEntry,
+  LogErase,
+  LogRequestData,
+  LogRequestEnd,
+  LogRequestList
+} from "./dialects/common"
 
 /// A valid DataFlash log: banner, a MODE, and `rows` ATT messages (roll and pitch from a seeded sequence), about 19 bytes each.
 export function simulatedLog(rows: int, seed: int = 1): Uint8Array {
@@ -80,7 +87,13 @@ export class SimLogs {
   lastHeartbeat: int = 0
   seed: int = 777
 
-  constructor(conn: MavLinkConnection, files: Map<string, Uint8Array>, times: Map<string, int>, armed: () => bool, forMe: (system: int, component: int) => bool) {
+  constructor(
+    conn: MavLinkConnection,
+    files: Map<string, Uint8Array>,
+    times: Map<string, int>,
+    armed: () => bool,
+    forMe: (system: int, component: int) => bool
+  ) {
     this.conn = conn
     this.files = files
     this.times = times

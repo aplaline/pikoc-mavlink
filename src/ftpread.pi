@@ -13,7 +13,16 @@ import { delay } from "std/timers"
 import { Received } from "./connection"
 import { FileTransferProtocol } from "./dialects/common"
 import { Target } from "./operations"
-import { FtpClient, FtpError, FtpNack, FtpOpcode, FtpPacket, errorOfNack, ftpMessage, ftpPacketOf } from "./ftp"
+import {
+  FtpClient,
+  FtpError,
+  FtpNack,
+  FtpOpcode,
+  FtpPacket,
+  errorOfNack,
+  ftpMessage,
+  ftpPacketOf
+} from "./ftp"
 
 /// The most a file may hold (16 MB: the packed parameter file of the biggest vehicle is under 1 MB), and the most data packets
 /// one burst may bring (a burst has 2000).
@@ -36,7 +45,14 @@ export class FtpFileResult {
   public readonly packets: int
   public readonly elapsedMs: int
 
-  constructor(data: Uint8Array, estimate: int, bursts: int, reads: int, packets: int, elapsedMs: int) {
+  constructor(
+    data: Uint8Array,
+    estimate: int,
+    bursts: int,
+    reads: int,
+    packets: int,
+    elapsedMs: int
+  ) {
     this.data = data
     this.estimate = estimate
     this.bursts = bursts
@@ -221,7 +237,14 @@ export function cancelled(): FtpError {
 
 /// Asks for a burst at `from` and waits for it to end: `burst_complete`, the whole file there, silence of `silenceMs`, a
 /// failure or a cancel.
-export async function burst(client: FtpClient, s: ReadState, from: int, silenceMs: int, progress: (bytes: int, estimate: int) => void throws Error, estimate: int): Promise<void> throws FtpError {
+export async function burst(
+  client: FtpClient,
+  s: ReadState,
+  from: int,
+  silenceMs: int,
+  progress: (bytes: int, estimate: int) => void throws Error,
+  estimate: int
+): Promise<void> throws FtpError {
   const p = new FtpPacket()
   p.seq = client.nextSeq()
   p.session = s.session
@@ -237,7 +260,8 @@ export async function burst(client: FtpClient, s: ReadState, from: int, silenceM
     let reported = s.bytes
     // Over when the vehicle says so, when nothing NEW has come for `silenceMs` (a vehicle that repeats what it sent is as silent
     // as one that says nothing), or after more packets than a burst can have (2000, twice over).
-    while (!client.aborted() && s.failure == null && !s.burstDone && !s.complete() && s.burstPackets <= MAX_BURST_PACKETS && !s.late()) {
+    while (!client.aborted() && s.failure == null && !s.burstDone && !s.complete() &&
+        s.burstPackets <= MAX_BURST_PACKETS && !s.late()) {
       if ((Date.now() as int) - s.lastNew >= silenceMs) {
         break
       }
@@ -259,7 +283,11 @@ export async function burst(client: FtpClient, s: ReadState, from: int, silenceM
 }
 
 /// Reports the progress. What the caller's callback throws is no reason to leave the file open: it ends the read as an error.
-function report(s: ReadState, progress: (bytes: int, estimate: int) => void throws Error, estimate: int): void {
+function report(
+  s: ReadState,
+  progress: (bytes: int, estimate: int) => void throws Error,
+  estimate: int
+): void {
   try {
     progress(s.bytes, estimate)
   } catch (e: Error) {
@@ -269,7 +297,11 @@ function report(s: ReadState, progress: (bytes: int, estimate: int) => void thro
 
 /// Reads the chunk at `at` with a ReadFile. A vehicle that does not answer is no failure here: the caller counts it as a round
 /// that brought nothing.
-export async function fill(client: FtpClient, s: ReadState, at: int): Promise<void> throws FtpError {
+export async function fill(
+  client: FtpClient,
+  s: ReadState,
+  at: int
+): Promise<void> throws FtpError {
   try {
     const r = await client.call(FtpOpcode.READ_FILE, s.session, at, new Uint8Array(0), s.size)
     if (r.opcode == FtpOpcode.NACK) {
@@ -291,7 +323,14 @@ export async function fill(client: FtpClient, s: ReadState, at: int): Promise<vo
   }
 }
 
-async function readRounds(client: FtpClient, s: ReadState, estimate: int, silenceMs: int, progress: (bytes: int, estimate: int) => void throws Error, counts: int[]): Promise<void> throws FtpError {
+async function readRounds(
+  client: FtpClient,
+  s: ReadState,
+  estimate: int,
+  silenceMs: int,
+  progress: (bytes: int, estimate: int) => void throws Error,
+  counts: int[]
+): Promise<void> throws FtpError {
   let stalls = 0
   while (!s.complete()) {
     if (client.aborted()) {
@@ -374,5 +413,12 @@ export async function readFile(
     throw new FtpError("FTP_PROTOCOL", `reading ${path}: ${e.message}`)
   }
   await client.terminate()
-  new FtpFileResult(s.assemble(), estimate, counts[0], counts[1], s.packets, (Date.now() as int) - started)
+  new FtpFileResult(
+    s.assemble(),
+    estimate,
+    counts[0],
+    counts[1],
+    s.packets,
+    (Date.now() as int) - started
+  )
 }

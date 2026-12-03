@@ -206,7 +206,13 @@ export class SerialControlStream implements ByteStream {
       return
     }
     polls += 1
-    send(message(SerialControlFlag.RESPOND | SerialControlFlag.EXCLUSIVE | SerialControlFlag.MULTI, new Uint8Array(0)), false)
+    send(
+      message(
+        SerialControlFlag.RESPOND | SerialControlFlag.EXCLUSIVE | SerialControlFlag.MULTI,
+        new Uint8Array(0)
+      ),
+      false
+    )
   }
 
   /// Writes `m` once the message before it is written: `SENT`, `SKIPPED` (nothing but a release is written once the stream is closed,
@@ -255,7 +261,8 @@ export class SerialControlStream implements ByteStream {
   take(r: Received): void {
     const m = r.message
     const h = r.packet.header
-    if (closed || !(m instanceof SerialControl) || ((m.flags as int) & SerialControlFlag.REPLY) == 0 || m.device as int != device) {
+    if (closed || !(m instanceof SerialControl) ||
+        ((m.flags as int) & SerialControlFlag.REPLY) == 0 || m.device as int != device) {
       return
     }
     if (h.sysid != target.system || (target.component != 0 && h.compid != target.component)) {

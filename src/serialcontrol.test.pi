@@ -4,7 +4,12 @@ import { MavLinkConnection } from "./connection"
 import { ByteStream, MemoryStream } from "./stream"
 import { SimulatedAutopilot } from "./simulator"
 import { SIM_SHELL_PROMPT } from "./simserial"
-import { SERIAL_CONTROL_BYTES, SERIAL_RELEASE_TRIES, SerialControlError, SerialControlStream } from "./serialcontrol"
+import {
+  SERIAL_CONTROL_BYTES,
+  SERIAL_RELEASE_TRIES,
+  SerialControlError,
+  SerialControlStream
+} from "./serialcontrol"
 import { SerialControlDev, SerialControlFlag } from "./dialects/common"
 
 /// The ground station's end of the link, whose writes can be made to fail.
@@ -52,7 +57,11 @@ class Rig {
   }
 
   public open(device: int, baudrate: int = 0, pollMs: int = 20): SerialControlStream {
-    new SerialControlStream(gcs, { system: 1, component: 1 }, { device: device, baudrate: baudrate, pollMs: pollMs })
+    new SerialControlStream(
+      gcs,
+      { system: 1, component: 1 },
+      { device: device, baudrate: baudrate, pollMs: pollMs }
+    )
   }
 
   public close(): void {
@@ -62,7 +71,11 @@ class Rig {
 }
 
 /// What `stream` gives until `count` bytes have come or nothing comes for `quietMs`.
-async function readBytes(stream: ByteStream, count: int, quietMs: int = 500): Promise<int[]> throws Error {
+async function readBytes(
+  stream: ByteStream,
+  count: int,
+  quietMs: int = 500
+): Promise<int[]> throws Error {
   const got: int[] = []
   while (got.length < count) {
     let chunk: Uint8Array? = null
@@ -83,7 +96,11 @@ async function readBytes(stream: ByteStream, count: int, quietMs: int = 500): Pr
 }
 
 /// What `stream` gives as text, until it holds `until` or nothing comes for `quietMs`.
-async function readText(stream: ByteStream, until: string, quietMs: int = 500): Promise<string> throws Error {
+async function readText(
+  stream: ByteStream,
+  until: string,
+  quietMs: int = 500
+): Promise<string> throws Error {
   let text = ""
   while (!text.includes(until)) {
     let chunk: Uint8Array? = null
@@ -111,11 +128,11 @@ function pattern(n: int): Uint8Array {
 async function echoesThroughTheShell(): Promise<void> throws Error {
   const rig = new Rig()
   const shell = rig.open(SerialControlDev.DEV_SHELL)
-  await shell.write(new TextEncoder().encode("echo hello pico\n"))
-  const out = await readText(shell, `hello pico\r\n${SIM_SHELL_PROMPT}`)
+  await shell.write(new TextEncoder().encode("echo hello pikoc\n"))
+  const out = await readText(shell, `hello pikoc\r\n${SIM_SHELL_PROMPT}`)
   await shell.release()
   rig.close()
-  expect(out).toBe(`echo hello pico\nhello pico\r\n${SIM_SHELL_PROMPT}`)
+  expect(out).toBe(`echo hello pikoc\nhello pikoc\r\n${SIM_SHELL_PROMPT}`)
 }
 
 async function runsCommandsOneAfterTheOther(): Promise<void> throws Error {
@@ -167,7 +184,11 @@ async function echoesMoreThanOneMessageThroughALoopback(): Promise<void> throws 
 async function flagsEveryMessageAsTheSpecificationSays(): Promise<void> throws Error {
   const rig = new Rig()
   // no polls in the way (a poll every 10 s): what is seen is the first poll, the chunks and the release
-  const port = new SerialControlStream(rig.gcs, { system: 1, component: 1 }, { device: SerialControlDev.SERIAL1, pollMs: 10_000 })
+  const port = new SerialControlStream(
+    rig.gcs,
+    { system: 1, component: 1 },
+    { device: SerialControlDev.SERIAL1, pollMs: 10_000 }
+  )
   await port.write(pattern(150))
   await port.release()
   await delay(50)
@@ -345,7 +366,11 @@ async function theConnectionShuttingDownReleases(): Promise<void> throws Error {
 async function ignoresRepliesOfAnotherVehicle(): Promise<void> throws Error {
   const rig = new Rig()
   // system 2 is not there: the vehicle (system 1) answers nothing it is not sent, and the stream takes nothing of system 1
-  const port = new SerialControlStream(rig.gcs, { system: 2, component: 1 }, { device: SerialControlDev.SERIAL2, pollMs: 20 })
+  const port = new SerialControlStream(
+    rig.gcs,
+    { system: 2, component: 1 },
+    { device: SerialControlDev.SERIAL2, pollMs: 20 }
+  )
   const mine = rig.open(SerialControlDev.SERIAL2)
   await mine.write(pattern(30))
   const got = await readBytes(mine, 30)
@@ -361,15 +386,27 @@ async function ignoresRepliesOfAnotherVehicle(): Promise<void> throws Error {
 describe("SerialControlStream", () => {
   it("echoes through the shell", echoesThroughTheShell)
   it("runs commands one after the other", runsCommandsOneAfterTheOther)
-  it("sends a long line in messages of 70 bytes, and reads an answer longer than one", sendsALongLineInMessagesOf70)
+  it(
+    "sends a long line in messages of 70 bytes, and reads an answer longer than one",
+    sendsALongLineInMessagesOf70
+  )
   it("echoes 500 bytes through a loopback plug", echoesMoreThanOneMessageThroughALoopback)
-  it("flags each message: RESPOND | EXCLUSIVE, MULTI on a poll and on the last chunk, nothing on the release", flagsEveryMessageAsTheSpecificationSays)
+  it(
+    "flags each message: RESPOND | EXCLUSIVE, MULTI on a poll and on the last chunk, nothing on the release",
+    flagsEveryMessageAsTheSpecificationSays
+  )
   it("polls for what the device says by itself", pollsForWhatTheDeviceSaysByItself)
   it("sets the baud rate once, and only when given", setsTheBaudRateOnceWhenGiven)
   it("keeps two devices apart", keepsTheDevicesApart)
-  it("close releases the port, ends reads, refuses writes, and sends nothing more", closeReleasesAndEndsTheStream)
+  it(
+    "close releases the port, ends reads, refuses writes, and sends nothing more",
+    closeReleasesAndEndsTheStream
+  )
   it("releases after a write failed", releasesAfterAWriteFailed)
-  it("tries the release again, and says when it never got out", triesTheReleaseAgainAndSaysWhenItNeverGotOut)
+  it(
+    "tries the release again, and says when it never got out",
+    triesTheReleaseAgainAndSaysWhenItNeverGotOut
+  )
   it("sends the release after a write that is under way", theReleaseComesAfterAWriteUnderWay)
   it("releases when the connection shuts down", theConnectionShuttingDownReleases)
   it("takes no reply of another vehicle", ignoresRepliesOfAnotherVehicle)

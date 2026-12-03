@@ -5,7 +5,15 @@ import { MavLinkConnection, Received } from "./connection"
 import { MemoryStream } from "./stream"
 import { MavLinkError } from "./protocol"
 import { SimulatedAutopilot } from "./simulator"
-import { MAX_REPOSITION_M, MAX_SPEED_MS, VehicleControl, degreesE7, homeHereParams, repositionParams, speedParams } from "./arming"
+import {
+  MAX_REPOSITION_M,
+  MAX_SPEED_MS,
+  VehicleControl,
+  degreesE7,
+  homeHereParams,
+  repositionParams,
+  speedParams
+} from "./arming"
 import { CommandInt, CommandLong, MavCmd, MavResult } from "./dialects/common"
 import { CommandCall } from "./operations"
 
@@ -218,12 +226,26 @@ async function aVehicleDeniesWhatItTakesForHereAndNow(): Promise<void> throws Er
   // latitude and longitude 0, 0 (Location::sanitize, Location.cpp:541)
   const here = await raw.runInt(MavCmd.DO_REPOSITION, 6, [-1.0, 0.0, 0.0, 0.0], 0, 0, 20.0)
   // an altitude of 0 above home (Location.cpp:548)
-  const now = await raw.runInt(MavCmd.DO_REPOSITION, 6, [-1.0, 0.0, 0.0, 0.0], 522300000, 210200000, 0.0)
+  const now = await raw.runInt(
+    MavCmd.DO_REPOSITION,
+    6,
+    [-1.0, 0.0, 0.0, 0.0],
+    522300000,
+    210200000,
+    0.0
+  )
   expect(here).toBe(MavResult.DENIED)
   expect(now).toBe(MavResult.DENIED)
   expect(rig.sim.control.repositions).toBe(0)
   // an altitude in frame 0 is above SEA LEVEL (0 there is an altitude, not "now"): accepted
-  const amsl = await raw.runInt(MavCmd.DO_REPOSITION, 0, [-1.0, 0.0, 0.0, 0.0], 522300000, 210200000, 130.0)
+  const amsl = await raw.runInt(
+    MavCmd.DO_REPOSITION,
+    0,
+    [-1.0, 0.0, 0.0, 0.0],
+    522300000,
+    210200000,
+    130.0
+  )
   rig.close()
   expect(amsl).toBe(MavResult.ACCEPTED)
   // sea level 130 m, home at 100 m: 30 m above home
@@ -293,16 +315,46 @@ async function theVehicleClimbsAndFliesToTheTarget(): Promise<void> throws Error
 }
 
 describe("guided control", () => {
-  it("sends nothing for a place, an altitude, a speed or a home that is not one", nothingThatIsNotAPlaceOrASpeedIsSent)
-  it("writes a place as degrees times 1e7, and builds parameters that change nothing else", aPlaceIsDegreesTimesTenMillion)
-  it("is refused outside GUIDED, and never changes the mode", aRepositionIsRefusedOutsideGuidedAndNeverChangesTheMode)
-  it("loads the target of a reposition in GUIDED, as a COMMAND_INT relative to home", aRepositionInGuidedLoadsTheTarget)
-  it("changes the altitude as a reposition to the same place", aChangeOfAltitudeIsARepositionToTheSamePlace)
+  it(
+    "sends nothing for a place, an altitude, a speed or a home that is not one",
+    nothingThatIsNotAPlaceOrASpeedIsSent
+  )
+  it(
+    "writes a place as degrees times 1e7, and builds parameters that change nothing else",
+    aPlaceIsDegreesTimesTenMillion
+  )
+  it(
+    "is refused outside GUIDED, and never changes the mode",
+    aRepositionIsRefusedOutsideGuidedAndNeverChangesTheMode
+  )
+  it(
+    "loads the target of a reposition in GUIDED, as a COMMAND_INT relative to home",
+    aRepositionInGuidedLoadsTheTarget
+  )
+  it(
+    "changes the altitude as a reposition to the same place",
+    aChangeOfAltitudeIsARepositionToTheSamePlace
+  )
   it("sets the ground speed with DO_CHANGE_SPEED", theSpeedIsSetOnceAndTheSimulatorKeepsIt)
   it("sets home to where the vehicle is, or to a place", homeIsSetToWhereTheVehicleIsOrToAPlace)
-  it("is refused a home by a vehicle that has no EKF origin", homeIsRefusedByAVehicleWithoutAnOrigin)
-  it("is denied by a vehicle for 0, 0 and for an altitude of 0 above home, and takes an altitude above sea level from the home's", aVehicleDeniesWhatItTakesForHereAndNow)
-  it("moves the home's altitude, and every height above home with it", homeMovesTheReferenceOfEveryHeight)
-  it("never sends a reposition again that nothing acknowledged", nothingAcknowledgedIsNeverSentAgain)
-  it("flies to the target at its speed, climbing as it goes, and not before it has taken off", theVehicleClimbsAndFliesToTheTarget)
+  it(
+    "is refused a home by a vehicle that has no EKF origin",
+    homeIsRefusedByAVehicleWithoutAnOrigin
+  )
+  it(
+    "is denied by a vehicle for 0, 0 and for an altitude of 0 above home, and takes an altitude above sea level from the home's",
+    aVehicleDeniesWhatItTakesForHereAndNow
+  )
+  it(
+    "moves the home's altitude, and every height above home with it",
+    homeMovesTheReferenceOfEveryHeight
+  )
+  it(
+    "never sends a reposition again that nothing acknowledged",
+    nothingAcknowledgedIsNeverSentAgain
+  )
+  it(
+    "flies to the target at its speed, climbing as it goes, and not before it has taken off",
+    theVehicleClimbsAndFliesToTheTarget
+  )
 })

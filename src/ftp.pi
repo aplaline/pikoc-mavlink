@@ -382,7 +382,14 @@ export struct FtpOptions {
 }
 
 /// One packet of a request that is not for a file's bytes.
-function request(seq: int, session: int, opcode: int, offset: int, data: Uint8Array, size: int): FtpPacket {
+function request(
+  seq: int,
+  session: int,
+  opcode: int,
+  offset: int,
+  data: Uint8Array,
+  size: int
+): FtpPacket {
   const p = new FtpPacket()
   p.seq = seq
   p.session = session
@@ -406,7 +413,8 @@ function answers(r: Received, target: Target, seq: int, opcode: int): bool {
   }
   try {
     const p = ftpPacketOf(m)
-    return (p.opcode == FtpOpcode.ACK || p.opcode == FtpOpcode.NACK) && p.reqOpcode == opcode && p.seq == ((seq + 1) & 0xFFFF)
+    return (p.opcode == FtpOpcode.ACK || p.opcode == FtpOpcode.NACK) && p.reqOpcode == opcode &&
+      p.seq == ((seq + 1) & 0xFFFF)
   } catch (e: FtpError) {
     return false
   }
@@ -454,7 +462,15 @@ export class FtpClient {
   /// Nack; what a Nack means is for the caller. `FTP_TIMEOUT` when nothing answers, `FTP_ABORTED` when cancelled. A `quiet` call
   /// is what runs after a cancel, to leave the vehicle's session closed: it ignores the cancel, asks once, and waits only
   /// briefly.
-  public async call(opcode: int, session: int, offset: int, data: Uint8Array, size: int, quiet: bool = false, waitMs: int = 0): Promise<FtpPacket> throws FtpError {
+  public async call(
+    opcode: int,
+    session: int,
+    offset: int,
+    data: Uint8Array,
+    size: int,
+    quiet: bool = false,
+    waitMs: int = 0
+  ): Promise<FtpPacket> throws FtpError {
     const mine = nextSeq()
     const message = ftpMessage(target, request(mine, session, opcode, offset, data, size))
     // A request with its own wait (`waitMs`) is asked once: the whole wait is bounded, not that many times (retries + 1).
@@ -466,7 +482,11 @@ export class FtpClient {
       if (!ignoreAbort && aborted()) {
         throw new FtpError("FTP_ABORTED", `FTP ${opcode}: cancelled`)
       }
-      const reply = conn.waitFor((r: Received) => answers(r, target, mine, opcode), wait, if (ignoreAbort) null else signal)
+      const reply = conn.waitFor(
+        (r: Received) => answers(r, target, mine, opcode),
+        wait,
+        if (ignoreAbort) null else signal
+      )
       try {
         await conn.send(message)
       } catch (e: Error) {
@@ -625,7 +645,11 @@ export class FtpClient {
   }
 
   /// All the pages of a listing, asked with `opcode` (ListDirectory or ListDirectoryWithTime).
-  async listPages(path: string, name: Uint8Array, opcode: int): Promise<FtpEntry[]> throws FtpError {
+  async listPages(
+    path: string,
+    name: Uint8Array,
+    opcode: int
+  ): Promise<FtpEntry[]> throws FtpError {
     const withTime = opcode == FtpOpcode.LIST_DIRECTORY_WITH_TIME
     const what = if (withTime) "ListDirectoryWithTime" else "ListDirectory"
     const all: FtpEntry[] = []
