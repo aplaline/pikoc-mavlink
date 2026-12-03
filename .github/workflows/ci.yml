@@ -11,7 +11,7 @@ permissions:
 env:
   # 0.10.0: DataView, std/checksum, std/streams, withTimeout, hex, Uint8Array.equals; lowering that
   # fits in memory (#134).
-  PIKOC_VERSION: 0.10.1
+  PIKOC_VERSION: 0.15.0
 
 jobs:
   ci:
