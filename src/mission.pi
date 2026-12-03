@@ -86,14 +86,10 @@ export class MissionEntry {
 /// Whether two items are the same on the wire: every field but `current` (the vehicle sets that one itself). Parameters are compared
 /// as the floats that travel, and a NaN is the same as a NaN.
 export function sameItem(a: MissionEntry, b: MissionEntry): bool {
-  return a.command == b.command && a.frame == b.frame && a.x == b.x && a.y == b.y && a.autocontinue == b.autocontinue
-    && sameFloat(a.param1, b.param1) && sameFloat(a.param2, b.param2) && sameFloat(
-      a.param3,
-      b.param3
-    ) && sameFloat(
-      a.param4,
-      b.param4
-    )
+  return a.command == b.command && a.frame == b.frame && a.x == b.x && a.y == b.y &&
+    a.autocontinue == b.autocontinue
+    && sameFloat(a.param1, b.param1) && sameFloat(a.param2, b.param2) &&
+    sameFloat(a.param3, b.param3) && sameFloat(a.param4, b.param4)
     && sameFloat(a.z, b.z)
 }
 
@@ -144,9 +140,8 @@ export function missionResultName(result: int): string {
 }
 
 function from(r: Received, t: Target): bool {
-  return r.packet.header.sysid == t.system && (
-    t.component == 0 || r.packet.header.compid == t.component
-  )
+  return r.packet.header.sysid == t.system &&
+    (t.component == 0 || r.packet.header.compid == t.component)
 }
 
 /// What a transfer of one type listens to: the vehicle's requests, items, counts and acks of that type, in the order they came.
@@ -687,9 +682,8 @@ function checkItems(items: MissionEntry[]): void throws MissionError {
     if (!finite(it.z)) {
       throw new MissionError("INVALID_VALUE", `item ${i}: the altitude is NaN or infinite`)
     }
-    if (isGlobalFrame(it.frame) && (
-      it.x < -900000000 || it.x > 900000000 || it.y < -1800000000 || it.y > 1800000000
-    )) {
+    if (isGlobalFrame(it.frame) &&
+        (it.x < -900000000 || it.x > 900000000 || it.y < -1800000000 || it.y > 1800000000)) {
       throw new MissionError("INVALID_VALUE", `item ${i}: latitude ${it.x} or longitude ${it.y} (degrees times 1e7) is off the globe`)
     }
   }

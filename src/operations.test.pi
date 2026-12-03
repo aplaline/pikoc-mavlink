@@ -74,10 +74,10 @@ class Autopilot {
       if (i >= 0) {
         const v = decodeParam(m.paramValue, m.paramType as int, ParamEncoding.CCast)
         values[i] = match (v) {
-          Real { value, type } => if (rounding) TypedParamValue.Real(
-            Math.round(value),
+          Real {
+            value,
             type
-          ) else v,
+          } => if (rounding) TypedParamValue.Real(Math.round(value), type) else v,
           Int { } => v,
         }
         send(i)

@@ -64,9 +64,7 @@ export class Splitter {
       if (buffer.length < length) {
         break
       }
-      const msgid = if (v2) (buffer[7] as int) | ((buffer[8] as int) << 8) | (
-        (buffer[9] as int) << 16
-      ) else buffer[5] as int
+      const msgid = if (v2) (buffer[7] as int) | ((buffer[8] as int) << 8) | ((buffer[9] as int) << 16) else buffer[5] as int
       const magic = MAGIC.get(msgid)
       if (magic == null) {
         unknown += 1

@@ -128,10 +128,7 @@ async function downloadsAFileInOrderAndChecksIt(): Promise<void> throws Error {
   const r = withLog(300_000)
   const sink = new MemorySink()
   let last = 0
-  const got = await downloadFile(new FtpClient(r.gcs, VEHICLE, FAST), LOG, sink, 0, 0, 300_000, (
-    bytes: int,
-    _estimate: int
-  ) => {
+  const got = await downloadFile(new FtpClient(r.gcs, VEHICLE, FAST), LOG, sink, 0, 0, 300_000, (bytes: int, _estimate: int) => {
     expect(bytes >= last).toBe(true)
     last = bytes
   })

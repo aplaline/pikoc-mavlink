@@ -137,9 +137,8 @@ export function signingTimestamp(ms: int): int {
 /// Whether `frame` (a whole MAVLink frame) is a SETUP_SIGNING, which carries a key: such frames are never
 /// recorded.
 export function carriesKey(frame: Uint8Array): bool {
-  return frame.length >= MavLinkProtocolV2.PAYLOAD_OFFSET && frame[
-    0
-  ] == MavLinkProtocolV2.START_BYTE
+  return frame.length >= MavLinkProtocolV2.PAYLOAD_OFFSET &&
+    frame[0] == MavLinkProtocolV2.START_BYTE
     && readUint(frame, 7, 3) == SETUP_SIGNING_ID
 }
 

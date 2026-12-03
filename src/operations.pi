@@ -27,9 +27,8 @@ export struct Target {
 }
 
 function from(r: Received, t: Target): bool {
-  return r.packet.header.sysid == t.system && (
-    t.component == 0 || r.packet.header.compid == t.component
-  )
+  return r.packet.header.sysid == t.system &&
+    (t.component == 0 || r.packet.header.compid == t.component)
 }
 
 /// Sends HEARTBEAT every `intervalMs` (1 s by default) as a ground station, so autopilots know
@@ -184,10 +183,7 @@ export class ParamList {
   lastArrival: int = 0
   /// Called with how many parameters have arrived and how many the autopilot says it has, each time a new one arrives (set it
   /// before `run`). Does not change what `run` does, except that a callback that throws ends it with that error.
-  public progress: (received: int, count: int) => void throws Error = (
-    _received: int,
-    _count: int
-  ) => {}
+  public progress: (received: int, count: int) => void throws Error = (_received: int, _count: int) => {}
   /// The first error the `progress` callback threw: `run` stops and throws it.
   callbackError: Error? = null
 
@@ -297,9 +293,8 @@ export class ParamList {
 
   /// Until nothing arrived for `quietMs`, or everything has.
   async quiet(): Promise<void> throws Error {
-    while ((Date.now() as int) - lastArrival < quietMs && (
-      count < 0 || missing().length > 0
-    ) && callbackError == null) {
+    while ((Date.now() as int) - lastArrival < quietMs && (count < 0 || missing().length > 0) &&
+        callbackError == null) {
       checkAborted(signal, "the parameter list")
       await delay(if (quietMs / 10 > 5) quietMs / 10 else 5)
     }

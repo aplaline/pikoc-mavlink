@@ -308,7 +308,7 @@ import {
   NamedValueString
 } from "./dialects/ardupilotmega"
 
-// The passphrase the oracle signed with (from before the rename to pikoc; it's data).
+// The passphrase the vectors are signed with (from before the rename to pikoc; it's data).
 const KEY = MavLinkPacketSignature.key("pico-mavlink")
 
 function hex(b: Uint8Array): string {

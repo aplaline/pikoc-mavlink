@@ -472,9 +472,8 @@ describe("accel positions", () => {
     expect(AccelPosition.nameOf(AccelPosition.FAILED) ?? "").toBe("failed")
     expect(AccelPosition.nameOf(7) == null).toBe(true)
     expect(
-      AccelPosition.isPlacement(6) && !AccelPosition.isPlacement(0) && !AccelPosition.isPlacement(
-        AccelPosition.SUCCESS
-      )
+      AccelPosition.isPlacement(6) && !AccelPosition.isPlacement(0) &&
+        !AccelPosition.isPlacement(AccelPosition.SUCCESS)
     ).toBe(true)
     expect(AccelPosition.isEnd(AccelPosition.SUCCESS) && !AccelPosition.isEnd(1)).toBe(true)
   })

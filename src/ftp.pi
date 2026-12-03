@@ -413,9 +413,8 @@ function answers(r: Received, target: Target, seq: int, opcode: int): bool {
   }
   try {
     const p = ftpPacketOf(m)
-    return (
-      p.opcode == FtpOpcode.ACK || p.opcode == FtpOpcode.NACK
-    ) && p.reqOpcode == opcode && p.seq == ((seq + 1) & 0xFFFF)
+    return (p.opcode == FtpOpcode.ACK || p.opcode == FtpOpcode.NACK) && p.reqOpcode == opcode &&
+      p.seq == ((seq + 1) & 0xFFFF)
   } catch (e: FtpError) {
     return false
   }

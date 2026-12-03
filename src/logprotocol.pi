@@ -164,9 +164,8 @@ class Arrived {
   public take(r: Received): void {
     const m = r.message
     const h = r.packet.header
-    if (!(m instanceof LogData) || m.id as int != id || h.sysid != target.system || (
-      target.component != 0 && h.compid != target.component
-    )) {
+    if (!(m instanceof LogData) || m.id as int != id || h.sysid != target.system ||
+        (target.component != 0 && h.compid != target.component)) {
       return
     }
     packets += 1
@@ -573,9 +572,8 @@ class Listing {
   public take(r: Received, target: Target): void {
     const m = r.message
     const h = r.packet.header
-    if (!(m instanceof LogEntry) || h.sysid != target.system || (
-      target.component != 0 && h.compid != target.component
-    )) {
+    if (!(m instanceof LogEntry) || h.sysid != target.system ||
+        (target.component != 0 && h.compid != target.component)) {
       return
     }
     count = m.numLogs as int

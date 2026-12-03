@@ -146,9 +146,8 @@ export class MavLinkProtocolV1 extends MavLinkProtocol {
     frame: Uint8Array,
     timestamp: int? = null
   ): MavLinkPacketHeader throws MavLinkError {
-    if (frame.length < MavLinkProtocolV1.PAYLOAD_OFFSET || frame[
-      0
-    ] != MavLinkProtocolV1.START_BYTE) {
+    if (frame.length < MavLinkProtocolV1.PAYLOAD_OFFSET ||
+        frame[0] != MavLinkProtocolV1.START_BYTE) {
       throw new MavLinkError("INVALID_START_BYTE", "not a MAVLink 1 frame")
     }
     const h = new MavLinkPacketHeader()
@@ -238,9 +237,8 @@ export class MavLinkProtocolV2 extends MavLinkProtocol {
     frame: Uint8Array,
     timestamp: int? = null
   ): MavLinkPacketHeader throws MavLinkError {
-    if (frame.length < MavLinkProtocolV2.PAYLOAD_OFFSET || frame[
-      0
-    ] != MavLinkProtocolV2.START_BYTE) {
+    if (frame.length < MavLinkProtocolV2.PAYLOAD_OFFSET ||
+        frame[0] != MavLinkProtocolV2.START_BYTE) {
       throw new MavLinkError("INVALID_START_BYTE", "not a MAVLink 2 frame")
     }
     const h = new MavLinkPacketHeader()
@@ -260,11 +258,7 @@ export class MavLinkProtocolV2 extends MavLinkProtocol {
     frame: Uint8Array,
     header: MavLinkPacketHeader
   ): MavLinkPacketSignature? {
-    if ((
-      header.incompatibilityFlags & MavLinkProtocolV2.IFLAG_SIGNED
-    ) != 0) new MavLinkPacketSignature(
-      frame
-    ) else null
+    if ((header.incompatibilityFlags & MavLinkProtocolV2.IFLAG_SIGNED) != 0) new MavLinkPacketSignature(frame) else null
   }
 }
 

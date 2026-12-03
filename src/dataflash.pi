@@ -55,7 +55,8 @@ function sizeOfKind(kind: int): int {
     return 2
   }
   // i I f e E L, and n (4 characters)
-  if (kind == 0x69 || kind == 0x49 || kind == 0x66 || kind == 0x65 || kind == 0x45 || kind == 0x4C || kind == 0x6E) {
+  if (kind == 0x69 || kind == 0x49 || kind == 0x66 || kind == 0x65 || kind == 0x45 ||
+      kind == 0x4C || kind == 0x6E) {
     return 4
   }
   // q Q d
@@ -332,14 +333,8 @@ function formatFromFmt(payload: Uint8Array, why: string[]): DfFormat? {
 /// Whether an FMT payload is the definition of FMT that the reader has built in (the first message of every log): the type, the
 /// length, the name and the field characters; the names of the columns are ArduPilot's to word ("Columns" in 4.7).
 function isFmtOfFmt(payload: Uint8Array): bool {
-  return readU8(payload, 0) as int == DF_FMT_TYPE && readU8(
-    payload,
-    1
-  ) as int == DF_FMT_LENGTH && readChars(
-    payload,
-    2,
-    4
-  ) == "FMT" &&
+  return readU8(payload, 0) as int == DF_FMT_TYPE && readU8(payload, 1) as int == DF_FMT_LENGTH &&
+    readChars(payload, 2, 4) == "FMT" &&
     readChars(payload, 6, 16) == "BBnNZ"
 }
 
@@ -434,9 +429,7 @@ export class DfDecoder {
     for (let i = 0; i < 256; i++) {
       this.formats.push(null)
     }
-    this.formats[
-      DF_FMT_TYPE
-    ] = new DfFormat(DF_FMT_TYPE, DF_FMT_LENGTH, "FMT", "BBnNZ", "Type,Length,Name,Format,Columns", [
+    this.formats[DF_FMT_TYPE] = new DfFormat(DF_FMT_TYPE, DF_FMT_LENGTH, "FMT", "BBnNZ", "Type,Length,Name,Format,Columns", [
       new DfField("Type", 0x42, 0),
       new DfField("Length", 0x42, 1),
       new DfField("Name", 0x6E, 2),
@@ -545,7 +538,8 @@ export class DfDecoder {
     if (old != null) {
       // The first definition of a type stays: messages already read, and offsets already indexed, are of that layout. The same
       // definition again is harmless (logs are joined); another one is refused.
-      if (old!.name != d.name || old!.format != d.format || old!.labels != d.labels || old!.length != d.length) {
+      if (old!.name != d.name || old!.format != d.format || old!.labels != d.labels ||
+          old!.length != d.length) {
         problems.badFormats += 1
         problems.skipped += f.length
         problems.note(`FMT at ${base + at} refused: type ${d.type} is ${old!.name} already, and this one is ${d.name}`)
@@ -737,7 +731,8 @@ export class DfEncoder {
     for (let i = 0; i < kinds.length; i++) {
       size += sizeOfKind(kinds[i] as int)
     }
-    if (type < 1 || type > 255 || type == DF_FMT_TYPE || size > DF_MAX_MESSAGE || name.length > 4 || format.length > 16 || labels.length > 64) {
+    if (type < 1 || type > 255 || type == DF_FMT_TYPE || size > DF_MAX_MESSAGE ||
+        name.length > 4 || format.length > 16 || labels.length > 64) {
       return false
     }
     const payload = new Uint8Array(DF_FMT_LENGTH - 3)

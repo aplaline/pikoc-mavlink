@@ -491,9 +491,8 @@ export class TelemetryRates {
 
   /// Whether a message is from the vehicle this manager looks after.
   fromTarget(r: Received): bool {
-    return r.packet.header.sysid == target.system && (
-      target.component == 0 || r.packet.header.compid == target.component
-    )
+    return r.packet.header.sysid == target.system &&
+      (target.component == 0 || r.packet.header.compid == target.component)
   }
 
   /// The vehicle's time since boot in a message that has it, or -1.

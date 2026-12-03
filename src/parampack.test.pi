@@ -325,15 +325,18 @@ function trailingPaddingIsFine(): void throws ParamPackError {
 function refusesWhatItCannotWrite(): void {
   expect(encodeCode([int8("", 1)], false)).toBe("BAD_NAME")
   expect(encodeCode([int8("ABCDEFGHIJKLMNOPQ", 1)], false)).toBe("BAD_NAME")
-  expect(
-    encodeCode([{ name: "A", value: TypedParamValue.Int(1, MavParamType.INT64) }], false)
-  ).toBe("UNSUPPORTED_TYPE")
-  expect(
-    encodeCode([{ name: "A", value: TypedParamValue.Int(1, MavParamType.UINT8) }], false)
-  ).toBe("UNSUPPORTED_TYPE")
-  expect(
-    encodeCode([{ name: "A", value: TypedParamValue.Real(1.0, MavParamType.REAL64) }], false)
-  ).toBe("UNSUPPORTED_TYPE")
+  expect(encodeCode(
+    [{ name: "A", value: TypedParamValue.Int(1, MavParamType.INT64) }],
+    false
+  )).toBe("UNSUPPORTED_TYPE")
+  expect(encodeCode(
+    [{ name: "A", value: TypedParamValue.Int(1, MavParamType.UINT8) }],
+    false
+  )).toBe("UNSUPPORTED_TYPE")
+  expect(encodeCode(
+    [{ name: "A", value: TypedParamValue.Real(1.0, MavParamType.REAL64) }],
+    false
+  )).toBe("UNSUPPORTED_TYPE")
   const withDefault: PackedParam = {
     name: "A",
     value: TypedParamValue.Int(1, MavParamType.INT8),

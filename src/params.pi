@@ -66,7 +66,8 @@ function intBits(type: int): int {
 }
 
 function isSigned(type: int): bool {
-  return type == MavParamType.INT8 || type == MavParamType.INT16 || type == MavParamType.INT32 || type == MavParamType.INT64
+  return type == MavParamType.INT8 || type == MavParamType.INT16 || type == MavParamType.INT32 ||
+    type == MavParamType.INT64
 }
 
 function isReal(type: int): bool {
@@ -104,12 +105,8 @@ function castInt(f: f64, type: int): int {
     return 0
   }
   const bits = intBits(type)
-  const lo = if (bits == 0 || bits == 64) -9.0e15 else if (isSigned(type)) -(
-    (1 << (bits - 1)) as f64
-  ) else 0.0
-  const hi = if (bits == 0 || bits == 64) 9.0e15 else if (isSigned(type)) (
-    (1 << (bits - 1)) - 1
-  ) as f64 else ((1 << bits) - 1) as f64
+  const lo = if (bits == 0 || bits == 64) -9.0e15 else if (isSigned(type)) -((1 << (bits - 1)) as f64) else 0.0
+  const hi = if (bits == 0 || bits == 64) 9.0e15 else if (isSigned(type)) ((1 << (bits - 1)) - 1) as f64 else ((1 << bits) - 1) as f64
   if (f <= lo) {
     return lo as int
   }

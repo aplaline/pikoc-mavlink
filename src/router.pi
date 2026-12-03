@@ -477,9 +477,8 @@ export class MavLinkRouter implements ByteStream {
     for (const id of on!) {
       const l = links[id]
       const at = l.heard.get(source)
-      if (id != except && l.usable() && at != null && now - at! <= routeTtlMs && !out.includes(
-        id
-      )) {
+      if (id != except && l.usable() && at != null && now - at! <= routeTtlMs &&
+          !out.includes(id)) {
         out.push(id)
       }
     }

@@ -149,9 +149,10 @@ async function otherCaptures(): Promise<void> throws Error {
     let count = 0
     let first: int? = null
     for (let i = 0; i < tlog.length; i += size) {
-      for (const p of t.push(
-        tlog.slice(i, if (i + size < tlog.length) i + size else tlog.length)
-      )) {
+      for (const p of t.push(tlog.slice(
+        i,
+        if (i + size < tlog.length) i + size else tlog.length
+      ))) {
         if (first == null) {
           first = p.timestamp
         }

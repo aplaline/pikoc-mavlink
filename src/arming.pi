@@ -230,9 +230,7 @@ export class VehicleControl {
   /// on a poor link is the worst loss of all. The same command, the same force value, nothing else. The answer is the first ack's (it
   /// can be the ack of an earlier send, or of a normal disarm in flight: an ack is matched by its command number and sender only, so
   /// that the vehicle has STOPPED is read from its heartbeat, not from the ack).
-  public async emergencyStopRetrying(
-    gapMs: int = STOP_GAP_MS
-  ): Promise<ControlResult> throws Error {
+  public async emergencyStopRetrying(gapMs: int = STOP_GAP_MS): Promise<ControlResult> throws Error {
     const again = new CommandCall(
       conn,
       target,

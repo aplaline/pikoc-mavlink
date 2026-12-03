@@ -48,9 +48,10 @@ async function signedOverAPipe(): Promise<void> throws Error {
 }
 
 async function readsACapture(): Promise<void> throws Error {
-  const conn = new MavLinkConnection(
-    new FileStream("../../node-mavlink/examples/mavlink-v2-3412-packets.bin", 1000)
-  )
+  const conn = new MavLinkConnection(new FileStream(
+    "../../node-mavlink/examples/mavlink-v2-3412-packets.bin",
+    1000
+  ))
   let decoded = 0
   let unknown = 0
   for await (const r of conn.messages()) {

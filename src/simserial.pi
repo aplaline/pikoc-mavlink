@@ -81,17 +81,14 @@ export class SimSerial {
       return false
     }
     const f = forMe
-    if (((m.flags as int) & SerialControlFlag.REPLY) != 0 || !f(
-      m.targetSystem as int,
-      m.targetComponent as int
-    )) {
+    if (((m.flags as int) & SerialControlFlag.REPLY) != 0 ||
+        !f(m.targetSystem as int, m.targetComponent as int)) {
       return true
     }
     const id = m.device as int
     const shell = id == SerialControlDev.DEV_SHELL
-    if (!shell && !(
-      id >= SerialControlDev.DEV_TELEM1 && id <= SerialControlDev.DEV_GPS2
-    ) && !(id >= SerialControlDev.SERIAL0 && id <= SerialControlDev.SERIAL9)) {
+    if (!shell && !(id >= SerialControlDev.DEV_TELEM1 && id <= SerialControlDev.DEV_GPS2) &&
+        !(id >= SerialControlDev.SERIAL0 && id <= SerialControlDev.SERIAL9)) {
       return true
     }
     requests += 1

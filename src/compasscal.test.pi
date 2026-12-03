@@ -81,9 +81,13 @@ async function runsToTheReportsAndAcceptsNothing(): Promise<void> throws Error {
 
 async function sendsWhatWasAskedFor(): Promise<void> throws Error {
   const rig = new Rig()
-  expect(
-    await rig.cal.start({ mask: 2, retry: true, autosave: true, delayS: 3, autoreboot: true })
-  ).toBe(MavResult.ACCEPTED)
+  expect(await rig.cal.start({
+    mask: 2,
+    retry: true,
+    autosave: true,
+    delayS: 3,
+    autoreboot: true
+  })).toBe(MavResult.ACCEPTED)
   const c = rig.sim.compass
   expect(`${c.lastMask} ${c.lastRetry} ${c.lastAutosave} ${c.lastDelay} ${c.lastAutoreboot}`).toBe("2 true true 3 true")
   expect(await rig.cal.cancel()).toBe(MavResult.ACCEPTED)
@@ -107,9 +111,8 @@ async function reportsAFailureAndItsReason(): Promise<void> throws Error {
   rig.close()
   expect(run.ok).toBe(false)
   expect(run.reason).toBe("")
-  expect(
-    run.reports.map((r) => CompassStatus.nameOf(r.status) ?? "?").join(",")
-  ).toBe("FAILED_RADIUS,FAILED_RADIUS")
+  expect(run.reports.map((r) => CompassStatus.nameOf(r.status) ??
+      "?").join(",")).toBe("FAILED_RADIUS,FAILED_RADIUS")
 }
 
 async function isRefusedWhileArmed(): Promise<void> throws Error {
@@ -385,9 +388,9 @@ async function theGuardSaysSoWhenItCannotCancel(): Promise<void> throws Error {
 async function ignoresAMaskThatIsNoNumber(): Promise<void> throws Error {
   const rig = new Rig()
   expect(await rig.cal.start({ mask: 300 })).toBe(MavResult.FAILED)
-  expect(
-    await rig.cal.start({ mask: 8 })
-  ).toBe(MavResult.FAILED)   // a compass the vehicle does not have
+  expect(await rig.cal.start({
+    mask: 8
+  })).toBe(MavResult.FAILED)   // a compass the vehicle does not have
   expect(rig.sim.compass.starts).toBe(0)
   rig.close()
 }
@@ -439,23 +442,18 @@ describe("the sphere", () => {
     const mask = [255, 1, 0, 0, 0, 0, 0, 0, 0, 128]
     expect(sectionsLit(mask)).toBe(10)
     expect(sectionLit(mask, 0) && sectionLit(mask, 8) && sectionLit(mask, 79)).toBe(true)
-    expect(
-      sectionLit(mask, 9) || sectionLit(mask, 78) || sectionLit(mask, 80) || sectionLit(mask, -1)
-    ).toBe(false)
+    expect(sectionLit(mask, 9) || sectionLit(mask, 78) || sectionLit(mask, 80) ||
+        sectionLit(mask, -1)).toBe(false)
   })
 
   it("names the statuses and tells running from done", () => {
     expect(CompassStatus.nameOf(10) ?? "").toBe("FAILED_RESIDUALS_HIGH")
     expect(CompassStatus.nameOf(11) == null).toBe(true)
     expect(
-      CompassStatus.isRunning(2) && CompassStatus.isRunning(3) && !CompassStatus.isRunning(
-        4
-      ) && !CompassStatus.isRunning(
-        0
-      )
+      CompassStatus.isRunning(2) && CompassStatus.isRunning(3) && !CompassStatus.isRunning(4) &&
+        !CompassStatus.isRunning(0)
     ).toBe(true)
-    expect(
-      CompassStatus.isDone(4) && CompassStatus.isDone(10) && !CompassStatus.isDone(3)
-    ).toBe(true)
+    expect(CompassStatus.isDone(4) && CompassStatus.isDone(10) &&
+        !CompassStatus.isDone(3)).toBe(true)
   })
 })

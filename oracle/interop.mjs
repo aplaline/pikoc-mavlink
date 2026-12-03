@@ -154,6 +154,7 @@ import { describe, it, expect } from "std/test"
 import { MavLinkPacketParser, MavLinkPacketSignature, MavLinkProtocolV1, MavLinkProtocolV2 } from "./protocol"
 ${imports.join('\n')}
 
+// The passphrase the vectors are signed with (from before the rename to pikoc; it's data).
 const KEY = MavLinkPacketSignature.key(${JSON.stringify(KEY_PASSPHRASE)})
 
 function hex(b: Uint8Array): string {

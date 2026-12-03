@@ -106,7 +106,8 @@ async function cutAnywhere(): Promise<void> throws Error {
     }
     const got = await rest(file)
     const atBoundary = expected > 0 && ends[expected - 1] == cut
-    good = good && got.length == expected && file.report.cutEnd == !atBoundary && file.report.bytesSkipped == 0
+    good = good && got.length == expected && file.report.cutEnd == !atBoundary &&
+      file.report.bytesSkipped == 0
     if (expected > 0) {
       const last = got[got.length - 1]
       const from = ends[expected - 1] - last.frame.length

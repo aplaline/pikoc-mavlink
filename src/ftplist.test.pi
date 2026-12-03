@@ -318,9 +318,8 @@ async function fallsBackToThePlainListingAndRemembersIt(): Promise<void> throws 
   expect(first[0].time == null).toBe(true)
   expect(second.length).toBe(3)
   // 16 once (refused), then only the plain one: a page and the end of the listing, for each of the two listings.
-  const opcodes = r.sim.ftpLog.filter(
-    (line) => line.startsWith("16 ") || line.startsWith("3 ")
-  ).map((line) => line.split(" ")[0])
+  const opcodes = r.sim.ftpLog.filter((line) => line.startsWith("16 ") ||
+      line.startsWith("3 ")).map((line) => line.split(" ")[0])
   expect(opcodes.join(",")).toBe("16,3,3,3,3")
 }
 
@@ -336,9 +335,8 @@ async function fallsBackToThePlainListingWhenTheTimeOpcodeIsAnsweredWithFail(): 
   expect(again.length).toBe(3)
   expect(client.listMode).toBe(2)
   // 16 once (Fail), then only the plain one.
-  const opcodes = r.sim.ftpLog.filter(
-    (line) => line.startsWith("16 ") || line.startsWith("3 ")
-  ).map((line) => line.split(" ")[0])
+  const opcodes = r.sim.ftpLog.filter((line) => line.startsWith("16 ") ||
+      line.startsWith("3 ")).map((line) => line.split(" ")[0])
   expect(opcodes.join(",")).toBe("16,3,3,3,3")
 }
 

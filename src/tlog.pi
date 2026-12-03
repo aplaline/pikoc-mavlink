@@ -265,9 +265,7 @@ export class TlogReader {
     if (magic == null) {
       return skipUnknown(time, need)
     }
-    const crcAt = at + need - CHECKSUM_LENGTH - (
-      if (v2 && (buffer[at + 2] & MavLinkProtocolV2.IFLAG_SIGNED) != 0) SIGNATURE_LENGTH else 0
-    )
+    const crcAt = at + need - CHECKSUM_LENGTH - (if (v2 && (buffer[at + 2] & MavLinkProtocolV2.IFLAG_SIGNED) != 0) SIGNATURE_LENGTH else 0)
     if (readUint(buffer, crcAt, 2) != x25crc(buffer, at + 1, crcAt, magic!)) {
       report.crcFailures += 1
       skip(1)
@@ -296,9 +294,7 @@ export class TlogReader {
     if (magic == null) {
       return plausible(timeAt(p))
     }
-    const crcAt = at + need - CHECKSUM_LENGTH - (
-      if (v2 && (buffer[at + 2] & MavLinkProtocolV2.IFLAG_SIGNED) != 0) SIGNATURE_LENGTH else 0
-    )
+    const crcAt = at + need - CHECKSUM_LENGTH - (if (v2 && (buffer[at + 2] & MavLinkProtocolV2.IFLAG_SIGNED) != 0) SIGNATURE_LENGTH else 0)
     return readUint(buffer, crcAt, 2) == x25crc(buffer, at + 1, crcAt, magic!)
   }
 

@@ -107,7 +107,8 @@ export class SimCompass {
       return false
     }
     const command = m.command as int
-    if (command != ApmCmd.DO_START_MAG_CAL && command != ApmCmd.DO_ACCEPT_MAG_CAL && command != ApmCmd.DO_CANCEL_MAG_CAL) {
+    if (command != ApmCmd.DO_START_MAG_CAL && command != ApmCmd.DO_ACCEPT_MAG_CAL &&
+        command != ApmCmd.DO_CANCEL_MAG_CAL) {
       return false
     }
     if (!mine(m.targetSystem as int, m.targetComponent as int)) {

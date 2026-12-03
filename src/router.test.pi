@@ -53,9 +53,10 @@ class Stuck implements ByteStream {
   }
 
   public async write(bytes: Uint8Array): Promise<void> throws Error {
-    await new Promise<bool, Error>(
-      (_resolve: (value: bool) => void, _reject: (error: Error) => void) => {}
-    )
+    await new Promise<bool, Error>((
+      _resolve: (value: bool) => void,
+      _reject: (error: Error) => void
+    ) => {})
   }
 
   public close(): void {
@@ -720,9 +721,12 @@ async function aStalledLinkDoesNotHoldUpTheOthers(): Promise<void> throws Error 
 }
 
 function clampsOptionsThatCouldNotWork(): void throws Error {
-  const router = new MavLinkRouter(
-    { maxRoutesPerLink: 0, maxQueued: -5, maxWaitingWrites: 0, writeTimeoutMs: 0 }
-  )
+  const router = new MavLinkRouter({
+    maxRoutesPerLink: 0,
+    maxQueued: -5,
+    maxWaitingWrites: 0,
+    writeTimeoutMs: 0
+  })
   expect(`${router.maxRoutesPerLink} ${router.maxQueued} ${router.maxWaitingWrites} ${router.writeTimeoutMs}`).toBe("1 1 1 1")
 }
 

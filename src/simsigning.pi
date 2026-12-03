@@ -74,9 +74,7 @@ export class SimSigning {
       conn.useSigning(null)
       return
     }
-    const unsigned = if (usbLink) UnsignedPolicy.Accept else UnsignedPolicy.AcceptListed(
-      [RADIO_STATUS_ID, RADIO_ID]
-    )
+    const unsigned = if (usbLink) UnsignedPolicy.Accept else UnsignedPolicy.AcceptListed([RADIO_STATUS_ID, RADIO_ID])
     const before = conn.signing
     const policy = new SigningPolicy(k!, unsigned, { linkId: 0 })
     if (before != null) {

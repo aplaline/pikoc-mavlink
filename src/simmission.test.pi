@@ -129,9 +129,13 @@ async function aFenceAndARallyPointKeepTheirOwnTypeAndLoseTheirAutocontinue(): P
   for (const v of polygon) {
     v.param1 = 3.0
   }
-  const rally = [
-    new MissionEntry(5100, MavFrame.GLOBAL_RELATIVE_ALT_INT, 521000000, 211000000, 30.0)
-  ]
+  const rally = [new MissionEntry(
+    5100,
+    MavFrame.GLOBAL_RELATIVE_ALT_INT,
+    521000000,
+    211000000,
+    30.0
+  )]
   await rig.client.upload(polygon, MavMissionType.FENCE)
   await rig.client.upload(rally, MavMissionType.RALLY)
   const fence = await rig.client.download(MavMissionType.FENCE)

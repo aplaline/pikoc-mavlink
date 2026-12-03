@@ -1661,7 +1661,8 @@ async function guidedControlMovesTheRealVehicle(): Promise<void> throws Error {
 async function whatACountDraws(s: Sitl, n: int, type: int): Promise<string> throws Error {
   const reply = s.conn.waitFor(
     (r: Received) => r.packet.header.sysid == s.target.system && (
-      r.message instanceof MissionRequest || r.message instanceof MissionRequestInt || r.message instanceof MissionAck
+      r.message instanceof MissionRequest || r.message instanceof MissionRequestInt ||
+        r.message instanceof MissionAck
     ),
     2000
   )
@@ -1690,9 +1691,8 @@ async function whatACountDraws(s: Sitl, n: int, type: int): Promise<string> thro
     end.count = 0
     end.missionType = type as u8
     const ended = s.conn.waitFor(
-      (
-        r2: Received
-      ) => r2.packet.header.sysid == s.target.system && r2.message instanceof MissionAck,
+      (r2: Received) => r2.packet.header.sysid == s.target.system &&
+        r2.message instanceof MissionAck,
       2000
     )
     await s.conn.send(end)
@@ -1864,9 +1864,13 @@ async function missionProtocolOnTheRealVehicle(): Promise<void> throws Error {
     for (const v of fence) {
       v.param1 = 3.0
     }
-    const rally = [
-      new MissionEntry(5100, MavFrame.GLOBAL_RELATIVE_ALT_INT, 521000000, 211000000, 30.0)
-    ]
+    const rally = [new MissionEntry(
+      5100,
+      MavFrame.GLOBAL_RELATIVE_ALT_INT,
+      521000000,
+      211000000,
+      30.0
+    )]
     for (const t of [MavMissionType.FENCE, MavMissionType.RALLY]) {
       try {
         await client.upload(if (t == MavMissionType.FENCE) fence else rally, t)
@@ -2228,9 +2232,11 @@ async function provisionsSigningAndDisablesIt(): Promise<void> throws Error {
     // Signed with another key: not answered either; with the key: answered.
     other.useSigning(new SigningPolicy(SigningKey.random(), UnsignedPolicy.Accept))
     expect(await answerOn(other, s.target)).toBe("no answer")
-    other.useSigning(
-      new SigningPolicy(key, UnsignedPolicy.AcceptListed([RADIO_STATUS_ID]), { linkId: 2 })
-    )
+    other.useSigning(new SigningPolicy(
+      key,
+      UnsignedPolicy.AcceptListed([RADIO_STATUS_ID]),
+      { linkId: 2 }
+    ))
     expect(await answerOn(other, s.target)).toBe("0")
     // The ground station's policy: the vehicle's own frames are all signed, so a strict policy keeps them all.
     expect(policy.rejectedSignature + policy.rejectedReplay).toBe(0)

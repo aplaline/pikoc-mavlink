@@ -169,9 +169,8 @@ export class MotorTest {
       }
     } catch (e: Error) {
       why = whyItEnded(e, released)
-      unanswered = if (e instanceof MavLinkError && (
-        e.code == "ABORTED" || e.code == "TIMEOUT"
-      )) 1 else 0
+      unanswered = if (e instanceof MavLinkError && (e.code == "ABORTED" ||
+          e.code == "TIMEOUT")) 1 else 0
     }
     const stopped = await stopQuietly(unanswered)
     const out: HoldResult = { starts: starts, first: first, why: why, stopped: stopped }

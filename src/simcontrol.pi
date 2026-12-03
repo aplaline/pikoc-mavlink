@@ -255,8 +255,10 @@ export class SimControl {
 
   /// Whether the command is one of those this handles.
   isMine(command: int): bool {
-    return command == MavCmd.COMPONENT_ARM_DISARM || command == MavCmd.DO_SET_MODE || command == MavCmd.DO_PAUSE_CONTINUE
-      || command == MavCmd.RUN_PREARM_CHECKS || command == MavCmd.NAV_TAKEOFF || command == MavCmd.DO_CHANGE_SPEED
+    return command == MavCmd.COMPONENT_ARM_DISARM || command == MavCmd.DO_SET_MODE ||
+      command == MavCmd.DO_PAUSE_CONTINUE
+      || command == MavCmd.RUN_PREARM_CHECKS || command == MavCmd.NAV_TAKEOFF ||
+      command == MavCmd.DO_CHANGE_SPEED
       || command == MavCmd.DO_SET_HOME
   }
 
@@ -375,7 +377,8 @@ export class SimControl {
     if (mode() != 4 && (flags & 1) == 0) {
       return MavResult.DENIED
     }
-    if (latitude < -900000000 || latitude > 900000000 || longitude < -1800000000 || longitude > 1800000000) {
+    if (latitude < -900000000 || latitude > 900000000 || longitude < -1800000000 ||
+        longitude > 1800000000) {
       return MavResult.DENIED
     }
     if (!(altitude == altitude) || !KNOWN_FRAMES.includes(frame)) {
@@ -416,7 +419,8 @@ export class SimControl {
     if (param1 != 0.0) {
       return MavResult.FAILED
     }
-    if (latitude < -900000000 || latitude > 900000000 || longitude < -1800000000 || longitude > 1800000000) {
+    if (latitude < -900000000 || latitude > 900000000 || longitude < -1800000000 ||
+        longitude > 1800000000) {
       return MavResult.DENIED
     }
     return changeHome(latitude, longitude, altitudeAmsl)
@@ -465,9 +469,9 @@ export class SimControl {
     const along = step / distance
     lat += Math.round(north * along / METRES_PER_DEGREE * 10000000.0) as int
     lon += Math.round(
-      east * along / (
-        METRES_PER_DEGREE * Math.cos(lat as f64 / 10000000.0 * Math.PI / 180.0)
-      ) * 10000000.0
+      east * along / (METRES_PER_DEGREE * Math.cos(
+        lat as f64 / 10000000.0 * Math.PI / 180.0
+      )) * 10000000.0
     ) as int
   }
 

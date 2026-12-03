@@ -52,9 +52,15 @@ const C50: string = "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
 function oneChunk(): void throws Error {
   const a = new StatusTextAssembler()
   // id 0: the message is this chunk, now.
-  expect(
-    show(a.push(1, 1, 6, 0, 0, field(utf8("Arming motors"), 0), 100))
-  ).toBe("1/1 sev 6 whole 1: Arming motors")
+  expect(show(a.push(
+    1,
+    1,
+    6,
+    0,
+    0,
+    field(utf8("Arming motors"), 0),
+    100
+  ))).toBe("1/1 sev 6 whole 1: Arming motors")
   expect(a.waiting()).toBe(0)
 }
 
@@ -273,11 +279,15 @@ function nodeMavlinkFrames(): void throws Error {
     )
   )
   const a = new StatusTextAssembler()
-  expect(
-    show(
-      a.push(v1.header.sysid, v1.header.compid, byteAt(v1.payload, 0), 0, 0, textOf(v1.payload), 0)
-    )
-  ).toBe("90/22 sev 206 whole 1: DhwHBJdNkP1nXmqFS_y5OnYsu")
+  expect(show(a.push(
+    v1.header.sysid,
+    v1.header.compid,
+    byteAt(v1.payload, 0),
+    0,
+    0,
+    textOf(v1.payload),
+    0
+  ))).toBe("90/22 sev 206 whole 1: DhwHBJdNkP1nXmqFS_y5OnYsu")
   // The v2 frame says it is chunk 220 of message 43633 and has a NUL: the last chunk of a message whose
   // other 220 chunks never came.
   const v2 = new MavLinkPacketParser().parse(

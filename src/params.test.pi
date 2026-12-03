@@ -36,13 +36,15 @@ function bytewiseCarriesAll32Bits(): void throws ParamError {
   for (const v of [16_777_217, 2_139_095_041, -1, -2_147_483_648, 2_147_483_647]) {
     expect(roundTrip(TypedParamValue.Int(v, MavParamType.INT32), ParamEncoding.Bytewise)).toBe(`${v}`)
   }
-  expect(
-    roundTrip(TypedParamValue.Int(4_294_967_295, MavParamType.UINT32), ParamEncoding.Bytewise)
-  ).toBe("4294967295")
+  expect(roundTrip(
+    TypedParamValue.Int(4_294_967_295, MavParamType.UINT32),
+    ParamEncoding.Bytewise
+  )).toBe("4294967295")
   // The float of a bytewise 1 is a denormal, not 1.0.
-  expect(
-    (encodeParam(TypedParamValue.Int(1, MavParamType.INT32), ParamEncoding.Bytewise) as f64) < 1e-40
-  ).toBe(true)
+  expect((encodeParam(
+    TypedParamValue.Int(1, MavParamType.INT32),
+    ParamEncoding.Bytewise
+  ) as f64) < 1e-40).toBe(true)
 }
 
 function codeOf(v: TypedParamValue, e: ParamEncoding): string {
@@ -55,18 +57,22 @@ function codeOf(v: TypedParamValue, e: ParamEncoding): string {
 }
 
 function refusesWhatDoesntFit(): void {
-  expect(
-    codeOf(TypedParamValue.Int(256, MavParamType.UINT8), ParamEncoding.Bytewise)
-  ).toBe("OUT_OF_RANGE")
-  expect(
-    codeOf(TypedParamValue.Int(-1, MavParamType.UINT16), ParamEncoding.CCast)
-  ).toBe("OUT_OF_RANGE")
-  expect(
-    codeOf(TypedParamValue.Int(16_777_217, MavParamType.INT32), ParamEncoding.CCast)
-  ).toBe("NOT_EXACT")
-  expect(
-    codeOf(TypedParamValue.Int(1, MavParamType.INT64), ParamEncoding.CCast)
-  ).toBe("UNSUPPORTED_TYPE")
+  expect(codeOf(
+    TypedParamValue.Int(256, MavParamType.UINT8),
+    ParamEncoding.Bytewise
+  )).toBe("OUT_OF_RANGE")
+  expect(codeOf(
+    TypedParamValue.Int(-1, MavParamType.UINT16),
+    ParamEncoding.CCast
+  )).toBe("OUT_OF_RANGE")
+  expect(codeOf(
+    TypedParamValue.Int(16_777_217, MavParamType.INT32),
+    ParamEncoding.CCast
+  )).toBe("NOT_EXACT")
+  expect(codeOf(
+    TypedParamValue.Int(1, MavParamType.INT64),
+    ParamEncoding.CCast
+  )).toBe("UNSUPPORTED_TYPE")
 }
 
 function reals(): void throws ParamError {
@@ -108,12 +114,16 @@ function oddWireValues(): void {
   expect(showParam(decodeParam(nan, MavParamType.INT32, ParamEncoding.CCast))).toBe("0")
   expect(showParam(decodeParam(inf, MavParamType.INT8, ParamEncoding.CCast))).toBe("127")
   expect(showParam(decodeParam(-inf, MavParamType.UINT16, ParamEncoding.CCast))).toBe("0")
-  expect(
-    showParam(decodeParam(1.0e30 as f32, MavParamType.INT32, ParamEncoding.CCast))
-  ).toBe("2147483647")
-  expect(
-    showParam(decodeParam(1.0e30 as f32, MavParamType.INT64, ParamEncoding.CCast))
-  ).toBe("9000000000000000")
+  expect(showParam(decodeParam(
+    1.0e30 as f32,
+    MavParamType.INT32,
+    ParamEncoding.CCast
+  ))).toBe("2147483647")
+  expect(showParam(decodeParam(
+    1.0e30 as f32,
+    MavParamType.INT64,
+    ParamEncoding.CCast
+  ))).toBe("9000000000000000")
 }
 
 describe("typed parameter values", () => {

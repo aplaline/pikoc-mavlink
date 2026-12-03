@@ -290,9 +290,15 @@ async function repeatedRequestGetsTheSameReply(): Promise<void> throws Error {
   const name = new TextEncoder().encode(PATH)
   // The open's Ack is lost; the same request asked again (the same sequence number) is answered with the Ack again, not Fail.
   r.sim.ftpLoss = 100
-  expect(
-    errorOf(await ask(r, FtpOpcode.OPEN_FILE_RO, 3, 0, name.length, name, 90))
-  ).toBe("no reply")
+  expect(errorOf(await ask(
+    r,
+    FtpOpcode.OPEN_FILE_RO,
+    3,
+    0,
+    name.length,
+    name,
+    90
+  ))).toBe("no reply")
   r.sim.ftpLoss = 0
   expect(errorOf(await ask(r, FtpOpcode.OPEN_FILE_RO, 3, 0, name.length, name, 90))).toBe("ack")
   expect(r.sim.openFtpSessions()).toBe(1)

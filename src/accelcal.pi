@@ -318,9 +318,8 @@ function isPrompt(r: Received, target: Target): bool {
   const m = r.message
   if (m instanceof CommandLong) {
     return m.command as int == ApmCmd.ACCELCAL_VEHICLE_POS && r.packet.header.sysid == target.system
-      && (
-        target.component == 0 || r.packet.header.compid == target.component
-      ) && wholeNumber(m._param1 as f64) >= 0
+      && (target.component == 0 || r.packet.header.compid == target.component) &&
+      wholeNumber(m._param1 as f64) >= 0
   }
   return false
 }

@@ -177,9 +177,8 @@ export class SimMissions {
       }
     } else if (m instanceof MissionItemInt) {
       if (mine(m.targetSystem as int, m.targetComponent as int) && !deaf) {
-        if (m.missionType as int == MavMissionType.MISSION && (
-          m.current as int == 2 || m.current as int == 3
-        )) {
+        if (m.missionType as int == MavMissionType.MISSION &&
+            (m.current as int == 2 || m.current as int == 3)) {
           flagged(m, sender, component)
         } else {
           item(m, sender, component)
@@ -413,9 +412,8 @@ export class SimMissions {
     out.seq = seq as u16
     out.frame = it.frame as u8
     out.command = it.command as u16
-    out.current = if (type == MavMissionType.MISSION && seq == current && (
-      running || current > 0
-    )) 1 else 0
+    out.current = if (type == MavMissionType.MISSION && seq == current && (running ||
+        current > 0)) 1 else 0
     out.autocontinue = it.autocontinue as u8
     out.param1 = it.param1
     out.param2 = it.param2
@@ -544,9 +542,7 @@ export class SimMissions {
     c.seq = current as u16
     // (the total does not count home; 65535: no mission)
     c.total = (if (total > 1) total - 1 else 65535) as u16
-    c.missionState = (
-      if (total < 2) STATE_NO_MISSION else if (complete) STATE_COMPLETE else if (running) STATE_ACTIVE else STATE_NOT_STARTED
-    ) as u8
+    c.missionState = (if (total < 2) STATE_NO_MISSION else if (complete) STATE_COMPLETE else if (running) STATE_ACTIVE else STATE_NOT_STARTED) as u8
     conn.send(c)
   }
 }

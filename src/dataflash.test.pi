@@ -208,9 +208,12 @@ function takesNoteOfUnitsAndMultipliers(): void {
 /// has them, the lengths as the log has them.
 function readsTheDefinitionsArduPilotWrites(): void {
   const e = new DfEncoder()
-  expect(
-    e.define(72, "ATT", "QffffffB", "TimeUS,DesRoll,Roll,DesPitch,Pitch,DesYaw,Yaw,AEKF")
-  ).toBe(true)
+  expect(e.define(
+    72,
+    "ATT",
+    "QffffffB",
+    "TimeUS,DesRoll,Roll,DesPitch,Pitch,DesYaw,Yaw,AEKF"
+  )).toBe(true)
   expect(
     e.define(
       94,
@@ -269,9 +272,12 @@ function readsTheDefinitionsArduPilotWrites(): void {
 /// 32 int16 for each axis. The spectrum reads them.
 function readsTheArraysOfABatchOfSamples(): void {
   const e = new DfEncoder()
-  expect(
-    e.define(150, "ISBH", "QHBBHHQf", "TimeUS,N,type,instance,mul,smp_cnt,SampleUS,smp_rate")
-  ).toBe(true)
+  expect(e.define(
+    150,
+    "ISBH",
+    "QHBBHHQf",
+    "TimeUS,N,type,instance,mul,smp_cnt,SampleUS,smp_rate"
+  )).toBe(true)
   expect(e.define(151, "ISBD", "QHHaaa", "TimeUS,N,seqno,x,y,z")).toBe(true)
   expect(e.formats[151]!.length).toBe(3 + 8 + 2 + 2 + 3 * 64)
   expect(e.formats[150]!.length).toBe(31)

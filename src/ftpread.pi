@@ -260,7 +260,8 @@ export async function burst(
     let reported = s.bytes
     // Over when the vehicle says so, when nothing NEW has come for `silenceMs` (a vehicle that repeats what it sent is as silent
     // as one that says nothing), or after more packets than a burst can have (2000, twice over).
-    while (!client.aborted() && s.failure == null && !s.burstDone && !s.complete() && s.burstPackets <= MAX_BURST_PACKETS && !s.late()) {
+    while (!client.aborted() && s.failure == null && !s.burstDone && !s.complete() &&
+        s.burstPackets <= MAX_BURST_PACKETS && !s.late()) {
       if ((Date.now() as int) - s.lastNew >= silenceMs) {
         break
       }

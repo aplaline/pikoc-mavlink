@@ -219,11 +219,7 @@ export class CompassCalibration {
   /// Asks the vehicle to calibrate (see `CompassOptions`; nothing is kept unless `autosave`); MAV_RESULT, FAILED while armed.
   public async start(o: CompassOptions = {}): Promise<int> throws Error {
     await quick.run(ApmCmd.DO_START_MAG_CAL, [
-      (
-        o.mask ?? 0
-      ) as f64, if (o.retry ?? false) 1.0 else 0.0, if (o.autosave ?? false) 1.0 else 0.0, (
-        o.delayS ?? 0
-      ) as f64,
+      (o.mask ?? 0) as f64, if (o.retry ?? false) 1.0 else 0.0, if (o.autosave ?? false) 1.0 else 0.0, (o.delayS ?? 0) as f64,
       if (o.autoreboot ?? false) 1.0 else 0.0,
     ])
   }
@@ -410,9 +406,8 @@ export const MAX_COMPASSES: int = 8
 /// A MAG_CAL_PROGRESS or MAG_CAL_REPORT from the vehicle, for a compass id that is one.
 function isEvent(r: Received, target: Target): bool {
   const m = r.message
-  const mine = r.packet.header.sysid == target.system && (
-    target.component == 0 || r.packet.header.compid == target.component
-  )
+  const mine = r.packet.header.sysid == target.system &&
+    (target.component == 0 || r.packet.header.compid == target.component)
   if (!mine) {
     return false
   }
