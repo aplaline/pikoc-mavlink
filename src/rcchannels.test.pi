@@ -70,6 +70,53 @@ describe("RC_CHANNELS", () => {
     expect(r.timeBootMs).toBe(4200)
   })
 
+  it("is read up to the last channel with a pulse when RC comes only from overrides (chancount 0)", () => {
+    // What an ArduPilot 4.7 with an ExpressLRS receiver in MAVLink mode sent: 16 channels, chancount 0.
+    const m = new RcChannels()
+    m.chancount = 0
+    m.chan1Raw = 1500
+    m.chan2Raw = 1500
+    m.chan3Raw = 1502
+    m.chan4Raw = 1500
+    m.chan5Raw = 988
+    m.chan6Raw = 1500
+    m.chan7Raw = 988
+    m.chan8Raw = 988
+    m.chan9Raw = 988
+    m.chan10Raw = 988
+    m.chan11Raw = 988
+    m.chan12Raw = 988
+    m.chan13Raw = 1500
+    m.chan14Raw = 1500
+    m.chan15Raw = 1500
+    m.chan16Raw = 1500
+    m.rssi = 254
+    const r = rcReadingOf(m)
+    expect(r.count).toBe(16)
+    expect(r.pulses.join(",")).toBe(
+      "1500,1500,1502,1500,988,1500,988,988,988,988,988,988,1500,1500,1500,1500"
+    )
+    expect(r.rssi).toBe(254)
+  })
+
+  it("has no channels when chancount is 0 and no channel has a pulse", () => {
+    const m = new RcChannels()
+    m.chancount = 0
+    m.chan3Raw = 65535
+    expect(rcReadingOf(m).count).toBe(0)
+    expect(rcReadingOf(new RcChannels()).pulses.length).toBe(0)
+  })
+
+  it("keeps an unused channel inside the overridden ones as no pulse", () => {
+    const m = new RcChannels()
+    m.chan1Raw = 1500
+    m.chan2Raw = 65535
+    m.chan3Raw = 1200
+    const r = rcReadingOf(m)
+    expect(r.count).toBe(3)
+    expect(r.pulses.join(",")).toBe("1500,0,1200")
+  })
+
   it("is read with all 18 channels, and a count past 18 is 18", () => {
     const m = new RcChannels()
     m.chancount = 200

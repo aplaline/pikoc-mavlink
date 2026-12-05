@@ -12,7 +12,7 @@ export const NO_PULSE: int = 0
 export struct RcReading {
   /// Milliseconds since the vehicle booted.
   timeBootMs: int
-  /// How many channels the receiver has (0 to 18).
+  /// How many channels the receiver has (0 to 18); with RC from overrides only, how many of them carry a pulse.
   count: int
   /// The pulse of each of the `count` channels in µs; 0 where the message says "not used" (65535) or the channel is past `count`.
   pulses: int[]
@@ -25,7 +25,23 @@ function pulseOf(raw: int): int {
   if (raw == 65535) NO_PULSE else raw
 }
 
-/// The reading `m` says: channel i (0 to 17) is `pulses[i]`, only the `chancount` the receiver has, at most 18.
+/// How many channels carry a pulse when the message says none do: up to the last one that isn't 0 or 65535, or 0.
+///
+/// ArduPilot's `chancount` is the RC receiver protocol's channel count, while the pulses are the channels' inputs, overrides
+/// included. RC that comes only as RC_CHANNELS_OVERRIDE (an ExpressLRS receiver in MAVLink mode, a joystick on a ground station)
+/// gives `chancount` 0 with every overridden channel's pulse: such a vehicle has a radio, and these are its channels.
+function overriddenCount(raw: int[]): int {
+  let count = 0
+  for (let i = 0; i < raw.length; i++) {
+    if (raw[i] != 0 && raw[i] != 65535) {
+      count = i + 1
+    }
+  }
+  return count
+}
+
+/// The reading `m` says: channel i (0 to 17) is `pulses[i]`, only the `chancount` the receiver has, at most 18. With a
+/// `chancount` of 0, the channels up to the last one with a pulse (RC from overrides only: `overriddenCount`).
 export function rcReadingOf(m: RcChannels): RcReading {
   const raw: int[] = [
     m.chan1Raw as int, m.chan2Raw as int, m.chan3Raw as int, m.chan4Raw as int, m.chan5Raw as int, m.chan6Raw as int,
@@ -33,7 +49,7 @@ export function rcReadingOf(m: RcChannels): RcReading {
     m.chan13Raw as int, m.chan14Raw as int, m.chan15Raw as int, m.chan16Raw as int, m.chan17Raw as int, m.chan18Raw as int,
   ]
   const carried = m.chancount as int
-  const count = if (carried > 18) 18 else carried
+  const count = if (carried > 18) 18 else if (carried > 0) carried else overriddenCount(raw)
   const pulses: int[] = []
   for (let i = 0; i < count; i++) {
     pulses.push(pulseOf(raw[i]))
